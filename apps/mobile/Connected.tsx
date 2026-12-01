@@ -10,7 +10,6 @@ import {
 import {
   ScrollView,
   FlatList,Animated,AccessibilityInfo,
-  Text,
   View,
   KeyboardAvoidingView,
   Platform,
@@ -29,7 +28,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {MobileSession} from "./session";
 import { StatusBar } from "expo-status-bar";
 import { LiveActivities } from "@sidequest/application/activities";
-import { Button, Input, useTheme } from "@sidequest/ui/native";
+import { Button, Input, Text, useTheme } from "@sidequest/ui/native";
 import { themes } from "@sidequest/ui";
 import { DeviceAlerts, disconnectDevice } from "./device-alerts";
 import { activityCode } from "@sidequest/application/share";
@@ -47,11 +46,16 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   FeedList:function FeedList({header,ids,render,footer}){
     const viewport=useContext(Viewport);
     return <FlatList style={{flex:1}} data={ids} keyExtractor={id=>id} initialNumToRender={4} windowSize={5}
-      renderItem={({item})=><View style={{paddingVertical:14}}>{render(item)}</View>}
+      renderItem={({item})=><View style={{paddingVertical:16}}>{render(item)}</View>}
       ListHeaderComponent={<View>{header}</View>} ListFooterComponent={<View>{footer}</View>}
       onScroll={()=>viewport?.forEach(check=>check())} scrollEventThrottle={180} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20}}/>;
   },
   storage: AsyncStorage,
+  GroupBody: ({ open, children }) => <View style={{ display: open ? "flex" : "none" }}>{children}</View>,
+  CalendarDays: function CalendarDays({ days, selected, choose }) {
+    const { theme } = useTheme();
+    return <View style={{ flexDirection: "row", flexWrap: "wrap" }}>{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => <Text key={day} style={{ width: "14.2857%", textAlign: "center", color: theme.textSecondary, fontSize: 12 }}>{day}</Text>)}{days.map((day, i) => <View key={i} style={{ width: "14.2857%", padding: 2 }}>{day !== null && <Pressable accessibilityRole="button" accessibilityLabel={`Day ${day}`} accessibilityState={{ selected: day === selected }} onPress={() => choose(day)} style={{ minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 8, backgroundColor: day === selected ? theme.surfaceSecondary : theme.surface }}><Text style={{ color: theme.textPrimary }}>{day}</Text></Pressable>}</View>)}</View>;
+  },
   DeviceAlerts,
   disconnectDevice,
   Exposure: function Exposure({ children, visible }) {
@@ -91,40 +95,41 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   },
   Heading: function Heading({ children }) {
     const { theme } = useTheme();
-    const position=useRef(new Animated.Value(0)).current;
-    useEffect(()=>{
-      let active=true;
-      void AccessibilityInfo.isReduceMotionEnabled().then(reduced=>{
-        if(!active || reduced)return;
-        position.setValue(5);
-        Animated.timing(position,{toValue:0,duration:160,useNativeDriver:true}).start();
-      });
-      return ()=>{active=false;position.stopAnimation();};
-    },[position]);
     return (
-      <Animated.Text
+      <Text
         accessibilityRole="header"
         style={{
           color: theme.textPrimary,
-          fontSize: 30,
-          fontFamily:"Manrope",transform:[{translateY:position}],
-          fontWeight: "800",
-          letterSpacing: -1.3,
+          fontSize: 28,
+          fontFamily:"DMSans",
+          fontWeight: "500",
+          lineHeight: 36,
         }}
       >
         {children}
-      </Animated.Text>
+      </Text>
     );
   },
+  Location: function Location({ children }) {
+    const { theme } = useTheme();
+    return <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <View accessible={false} style={{ width: 16, height: 16 }}>
+        <View style={{ position: "absolute", left: 4, top: 4, width: 8, height: 8, borderLeftWidth: 1.5, borderTopWidth: 1.5, borderColor: theme.textSecondary, borderTopLeftRadius: 4 }} />
+        <View style={{ position: "absolute", left: 1, bottom: 0, width: 6, height: 6, borderWidth: 1.5, borderRadius: 3, borderColor: theme.textSecondary, backgroundColor: theme.surface }} />
+        <View style={{ position: "absolute", right: 0, top: 1, width: 6, height: 6, borderWidth: 1.5, borderRadius: 3, borderColor: theme.textSecondary, backgroundColor: theme.surface }} />
+      </View>
+      <Text style={{ flex: 1, color: theme.textSecondary, fontSize: 14, lineHeight: 20 }}>{children}</Text>
+    </View>;
+  },
   Cover: ({ title, kicker, subtitle, image }) => (
-    <View style={{ minHeight: 260, justifyContent: "flex-end", backgroundColor: "#172B25", borderRadius: 22, overflow: "hidden" }}>
+    <View style={{ minHeight: 260, justifyContent: "flex-end", backgroundColor: "#172B25", borderRadius: 16, overflow: "hidden" }}>
       <ExpoImage source={image ? { uri: image } : require("../../packages/ui/assets/trail.jpg")} contentFit="cover" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} />
-      <View style={{ padding: 20, gap: 5, backgroundColor: "rgba(10,24,18,.74)" }}>
+      <View style={{ padding: 20, gap: 12, backgroundColor: "rgba(10,24,18,.74)" }}>
         <Text
           style={{
             color: "#C8F169",
-            fontWeight: "800",
-            textTransform: "uppercase",
+            fontWeight: "500",
+            fontSize: 14,
           }}
         >
           {kicker}
@@ -133,10 +138,10 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
           accessibilityRole="header"
           style={{
             color: "white",
-            fontWeight: "800",
-            fontSize: 37,
-            fontFamily:"Manrope",
-            letterSpacing: -1.6,
+            fontWeight: "500",
+            fontSize: 32,
+            fontFamily:"DMSans",
+            lineHeight: 40,
           }}
         >
           {title}
@@ -149,10 +154,10 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     const { theme } = useTheme();
     return (
       <View style={{ gap: 8 }}>
-        <Text style={{ color: theme.textPrimary, fontWeight: "700" }}>
+        <Text style={{ color: theme.textPrimary, fontWeight: "500" }}>
           {label}
         </Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
           {values.map((v, i) => {
             const selected = v === current || !!labels?.[i]?.startsWith("✓");
             return (
@@ -165,15 +170,15 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
                   minHeight: 44,
                   justifyContent: "center",
                   opacity: pressed ? 0.75 : 1,
-                  paddingHorizontal: 14,
-                  borderRadius: 22,
+                  paddingHorizontal: 16,
+                  borderRadius: 16,
                   borderWidth: 1,
                   borderColor: theme.border,
-                  backgroundColor: selected ? "#C8F169" : theme.surface,
+                  backgroundColor: selected ? theme.surfaceSecondary : theme.surface,
                 })}
               >
                 <Text
-                  style={{ color: selected ? "#172B25" : theme.textPrimary }}
+                  style={{ color: theme.textPrimary }}
                 >
                   {labels?.[i] ?? v}
                 </Text>
@@ -333,10 +338,10 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <Text style={{ color: "#397B53", fontWeight: "800" }}>← Back</Text>
+              <Text style={{ color: "#397B53", fontWeight: "500" }}>← Back</Text>
             </Pressable>
           )}
-          <Animated.View style={{ flex: 1, opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }}>
+          <Animated.View style={{ flex: 1, opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }] }}>
           {virtualized?children:<ScrollView
             style={{ flex: 1 }}
             keyboardShouldPersistTaps="handled"
@@ -367,14 +372,17 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     );
   },
   Nav: function Navigation({ current, choose }) {
+    const { theme } = useTheme();
     const { bottom } = useSafeAreaInsets();
     return (
       <View
         style={{
           flexDirection: "row",
-          borderRadius: 24,
+          borderRadius: 16,
           padding: 4,
-          backgroundColor: "#172B25",
+          borderWidth: 1,
+          borderColor: theme.border,
+          backgroundColor: theme.surface,
           marginBottom: bottom,
         }}
       >
@@ -387,27 +395,27 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
               onPress={() => choose(tab)}
               style={{
                 flex: 1,
-                minHeight: 50,
-                borderRadius: 20,
+                minHeight: 48,
+                borderRadius: 12,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: tab === "Create" ? "#C8F169" : "transparent",
+                backgroundColor: tab === "Create" ? "#C8F169" : tab === current ? theme.surfaceSecondary : "transparent",
               }}
             >
               <Text
                 style={{
                   fontSize: 12,
-                  fontWeight: "700",
+                  fontWeight: "500",
                   textAlign: "center",
                   color:
                     tab === "Create"
                       ? "#172B25"
                       : tab === current
-                        ? "#C8F169"
-                        : "#FFFFFF",
+                        ? theme.textPrimary
+                        : theme.textSecondary,
                 }}
               >
-                {tab === "Create" ? "+ Create" : tab}
+                {tab === "Create" ? "+ Create" : tab === "My Activities" ? "Quests" : tab}
               </Text>
             </Pressable>
           ),
@@ -416,11 +424,11 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     );
   },
   Section: ({ children }) => (
-    <View style={{ gap: 12, paddingVertical: 8 }}>{children}</View>
+    <View style={{ gap: 16, paddingVertical: 8 }}>{children}</View>
   ),
   Label: function Label({ children }) {
     const { theme } = useTheme();
-    return <Text style={{ color: theme.textPrimary,fontFamily:"Inter" }}>{children}</Text>;
+    return <Text style={{ color: theme.textPrimary,fontFamily:"DMSans",fontSize:16,lineHeight:24 }}>{children}</Text>;
   },
   Field: ({ label, value, change, secret }) => (
     <View style={{gap:4}}><ui.Label>{label}</ui.Label><Input
@@ -432,8 +440,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       onChangeText={change}
     /></View>
   ),
-  Action: ({ label, press, disabled }) => (
-    <Button onPress={press} disabled={disabled}>
+  Action: ({ label, press, disabled, expanded }) => (
+    <Button onPress={press} disabled={disabled} accessibilityState={{ disabled, expanded }}>
       {label}
     </Button>
   ),

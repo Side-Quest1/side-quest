@@ -4,8 +4,7 @@ import { useFonts } from "expo-font";
 
 export default function Layout() {
   const [loaded, error] = useFonts({
-    Manrope: require("../../../packages/ui/assets/Manrope.ttf"),
-    Inter: require("../../../packages/ui/assets/Inter.ttf"),
+    DMSans: require("../../../packages/ui/assets/DMSans.ttf"),
   });
   if (!loaded && !error) return null;
   return <SessionProvider><Stack screenOptions={{ headerShown: false }} /></SessionProvider>;

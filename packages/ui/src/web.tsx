@@ -33,7 +33,7 @@ export function Button({ variant = "primary", size = "medium", loading = false, 
         borderRadius: radii.control,
         border: buttonColors[variant].border ?? "0",
         cursor: disabled || loading ? "not-allowed" : "pointer",
-        fontWeight: 700,
+        fontWeight: 500,
         minHeight: 44,
         opacity: disabled || loading ? 0.55 : 1,
         padding: buttonPadding[size],
@@ -76,7 +76,7 @@ const badgeColors: Record<BadgeVariant, CSSProperties> = {
 };
 
 export function Badge({ variant = "neutral", children }: { variant?: BadgeVariant; children: ReactNode }) {
-  return <span style={{ ...badgeColors[variant], borderRadius: radii.pill, display: "inline-flex", fontSize: 12, fontWeight: 700, padding: "6px 10px" }}>{children}</span>;
+  return <span style={{ ...badgeColors[variant], borderRadius: radii.pill, display: "inline-flex", fontSize: 12, fontWeight: 500, padding: "6px 10px" }}>{children}</span>;
 }
 
 export function Card({ children, className, style }: { children: ReactNode; className?: string; style?: CSSProperties }) {

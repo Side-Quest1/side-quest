@@ -26,6 +26,14 @@ const makeQuest = (overrides: Partial<SideQuest> = {}): SideQuest => ({
   ...overrides,
 });
 
+test("minimum age must be a whole number from 16 through 100", () => {
+  for (const minimumAge of [NaN, Infinity, 15, 16.5, 101]) {
+    const result = validateQuestCreation(makeQuest({ minimumAge }));
+    assert.equal(result.success, false);
+    if (!result.success) assert.ok(result.errors.minimumAge);
+  }
+});
+
 test("instant joins enforce capacity and reject duplicate members", async () => {
   const repository = new MockQuestRepository([makeQuest()]);
 

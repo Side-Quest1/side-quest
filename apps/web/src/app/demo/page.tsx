@@ -1,6 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+
+function subscribeToDate(change: () => void) {
+  const timer = setInterval(change, 60_000);
+  return () => clearInterval(timer);
+}
+
+function tomorrowLabel() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+}
+
+const serverDateLabel = () => "Tomorrow";
 
 const plans = [
   { id: "cricket", title: "Evening cricket", area: "Gachibowli, Hyderabad", lat: 17.44, lon: 78.35, price: 200 },
@@ -13,18 +27,13 @@ type Message = { author: string; body: string };
 
 export default function Demo() {
   const [selected, setSelected] = useState(plans[0]);
-  const [date, setDate] = useState("");
+  const date = useSyncExternalStore(subscribeToDate, tomorrowLabel, serverDateLabel);
   const [joined, setJoined] = useState<string[]>([]);
   const [messages, setMessages] = useState<Record<string, Message[]>>({});
   const [draft, setDraft] = useState("");
-  useEffect(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    setDate(tomorrow.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }));
-  }, []);
   const member = joined.includes(selected.id);
   return <main className="sq-shell">
-    <header className="sq-mast">SideQuest demo <a className="sq-back" href="/">Back to live app</a></header>
+    <header className="sq-mast">SideQuest demo <Link className="sq-back" href="/">Back to live app</Link></header>
     <div className="sq-content sq-section">
       <h1 className="sq-heading">Try a Hyderabad side quest</h1>
       <p>Demo only. These are fictional plans and approximate area markers, not scheduled meetups. Chat and joins stay in this page and reset on reload.</p>

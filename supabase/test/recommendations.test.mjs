@@ -50,7 +50,8 @@ test("recommendations rank eligible private data and retain stable, owner-bound 
     "2037-01-04T20:00:00Z",
   );
   await create("Private", "food", host, 0, 12, undefined, "invite-only");
-  await create("Teen session", "sports", minor);
+  // Age cohorts no longer hide public quests; privacy still hides uninvited quests.
+  await create("Teen session", "sports", minor, 0, 12, undefined, "invite-only");
   await create("Finished", "sports", host, 0, 12, "2020-01-01T00:00:00Z");
   const full = await create("Full", "social", host);
   await db.query("update public.activities set capacity=2 where id=$1", [full]);

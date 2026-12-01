@@ -195,7 +195,6 @@ export function Discovery({
     (a) => a.latitude !== null && a.longitude !== null,
   );
   const selected = mapped.find((a) => a.id === pin) ?? mapped[0];
-  const hour = new Date().getHours();
   function card(a: RecommendedActivity, feature: boolean) {
     return (
       <ui.Exposure
@@ -211,10 +210,11 @@ export function Discovery({
             subtitle={a.area + " · " + a.available_spots + " spots · " + (a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr)}
             image={imageForCategory(a.category)}
           />
+          <ui.Location>{a.area}</ui.Location>
           <Label>
-            {new Date(a.starts_at).toLocaleString()} · {a.area} ·{" "}
+            {new Date(a.starts_at).toLocaleString()} ·{" "}
             {a.available_spots} spots ·{" "}
-            {a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr}
+            {a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr} · {a.minimum_age ?? 16}+
           </Label>
           <Label>{a.reason}</Label>
           <Action
@@ -243,14 +243,8 @@ export function Discovery({
   }
   const header = (
     <Section>
-      <Heading>
-        {hour < 12
-          ? "What will you do today?"
-          : hour < 18
-            ? "Your next story starts here."
-            : "Make plans for your next day out."}
-      </Heading>
-      <Label>Local ideas tuned to {Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ")}.</Label>
+      <Heading>Find your next local plan</Heading>
+      <Label>Explore activities, meet a small group, and make time for something you enjoy</Label>
       {feed.rows.length>0 && <Choices label="Explore this selection" current={current} values={Object.keys(options).filter(k=>options[k].length>0)} choose={setCollection}/>}
       {!feed.map && rows.length>0 && <Section><Heading>{current}</Heading>{card(rows[0],true)}</Section>}
       <Field

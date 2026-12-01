@@ -2,16 +2,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const manrope = localFont({
-  src:"../../../../packages/ui/assets/Manrope-latin.woff",
-  weight:"200 800",
-  variable: "--font-manrope",
-});
-
-const inter = localFont({
-  src:"../../../../packages/ui/assets/Inter-latin.woff",
+const dmSans = localFont({
+  src:"../../../../packages/ui/assets/DMSans.ttf",
   weight:"100 900",
-  variable: "--font-inter",
+  variable: "--font-dm-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -32,7 +27,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
+      className={`${dmSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
