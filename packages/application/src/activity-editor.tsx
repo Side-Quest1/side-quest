@@ -214,7 +214,7 @@ export function ActivityEditor({
             current={d.type}
             values={QUEST_ACTIVITY_TYPES.map((t) => t.id)}
             labels={QUEST_ACTIVITY_TYPES.map((t) => t.label)}
-            choose={(type) => set({ ...d, type })}
+            choose={(type) => set({ ...d, type, category: type === "team-sport" || type === "individual-sport" ? "sports" : d.category })}
           />
           <Choices
             label="Category"
@@ -282,7 +282,7 @@ export function ActivityEditor({
             title={d.title || "Your activity"}
             kicker={d.category}
             subtitle={(d.area || "Your local area") + " · " + d.capacity + " people · " + (Number(d.cost) ? "₹" + d.cost : "Free")}
-            image={imageForCategory(d.category)}
+            image={imageForCategory(d.category, d.type)}
           />
           <Heading>{d.title}</Heading>
           <Label>Your invitation preview</Label>

@@ -197,7 +197,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
             aria-current={tab === current ? "page" : undefined}
             onClick={() => choose(tab)}
           >
-            {tab === "Create" ? "+ Create" : tab === "My Activities" ? "Quests" : tab}
+            {tab === "My Activities" ? "Quests" : tab}
           </button>
         ),
       )}

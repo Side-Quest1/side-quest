@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { imageForCategory } from "../src/imagery.ts";
+
+test("sport formats never inherit a stale cafe cover", () => {
+  const sports = imageForCategory("sports");
+  assert.notEqual(sports, imageForCategory("food"));
+  assert.equal(imageForCategory("food", "team-sport"), sports);
+  assert.equal(imageForCategory("social", "individual-sport"), sports);
+  assert.equal(imageForCategory(" Sports "), sports);
+  assert.equal(imageForCategory("food", "food"), imageForCategory("food"));
+});
 import { MockQuestRepository } from "../src/repository.ts";
 import type { SideQuest } from "../src/types.ts";
 import { defaultQuestDate, validateQuestCreation, validateQuestFilter } from "../src/validation.ts";

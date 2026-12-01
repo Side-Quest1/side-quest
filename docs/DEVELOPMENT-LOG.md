@@ -556,6 +556,9 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 
 ## December 1, 2026 — Profile organization, photos, and event age rules
 
+- Sports cover follow-up: inspected the sports URL and confirmed a football-stadium photo. The activity-type selector could retain a previous Food category, which controlled the image. Sport types now select Sports by default; shared cover resolution gives team/individual sport precedence over stale categories in previews, discovery, and details. Added regression coverage for both sport formats and unchanged food covers.
+- Mobile navigation follow-up: web navigation now spans narrow viewports in five equal columns, docks to the bottom, and includes gesture-safe padding inside the bar. Native navigation no longer adds a second bottom inset on top of SafeAreaView; touch targets are 56px tall. Shortened the Create label by removing the redundant plus sign. Physical-device layout verification remains pending.
+
 - Grouped Profile into Personal details, Discovery, Appearance and notifications, Saved activities and safety, and Account security. Collapsing a group retains its mounted fields and unsaved edits. Toggles expose expanded state to assistive technology.
 - Added photo-led Profile and empty Alerts covers using the existing image collection, plus a short web group-opening transition. Existing reduced-motion rules suppress motion when requested.
 - Added a shared DOB calendar with year/month selection and a seven-column day grid on web and mobile. Visible dates use DD-MM-YYYY; strict calendar validation converts them to ISO date-only values for storage. Saved DOB is read back only for the authenticated account.

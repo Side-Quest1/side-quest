@@ -913,7 +913,7 @@ function Activities({
                       title={a.title}
                       kicker={a.category}
                       subtitle={a.area}
-                      image={imageForCategory(a.category)}
+                      image={imageForCategory(a.category, a.activity_type)}
                     />
                     <Label>{a.description}</Label>
                     <Label>

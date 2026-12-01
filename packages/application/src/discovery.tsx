@@ -208,7 +208,7 @@ export function Discovery({
             title={a.title}
             kicker={a.category}
             subtitle={a.area + " · " + a.available_spots + " spots · " + (a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr)}
-            image={imageForCategory(a.category)}
+            image={imageForCategory(a.category, a.activity_type)}
           />
           <ui.Location>{a.area}</ui.Location>
           <Label>
