@@ -1,7 +1,20 @@
 "use client";
 
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+
+function subscribeToDate(change: () => void) {
+  const timer = setInterval(change, 60_000);
+  return () => clearInterval(timer);
+}
+
+function tomorrowLabel() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+}
+
+const serverDateLabel = () => "Tomorrow";
 
 const plans = [
   { id: "cricket", title: "Evening cricket", area: "Gachibowli, Hyderabad", lat: 17.44, lon: 78.35, price: 200 },
@@ -14,18 +27,10 @@ type Message = { author: string; body: string };
 
 export default function Demo() {
   const [selected, setSelected] = useState(plans[0]);
-  const [date, setDate] = useState("");
+  const date = useSyncExternalStore(subscribeToDate, tomorrowLabel, serverDateLabel);
   const [joined, setJoined] = useState<string[]>([]);
   const [messages, setMessages] = useState<Record<string, Message[]>>({});
   const [draft, setDraft] = useState("");
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      setDate(tomorrow.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }));
-    }, 0);
-    return () => window.clearTimeout(timeout);
-  }, []);
   const member = joined.includes(selected.id);
   return <main className="sq-shell">
     <header className="sq-mast">SideQuest demo <Link className="sq-back" href="/">Back to live app</Link></header>

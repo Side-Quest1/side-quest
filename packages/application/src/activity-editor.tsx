@@ -26,6 +26,7 @@ function initial(a?: LiveActivity) {
     start: a ? new Date(a.starts_at).toTimeString().slice(0, 5) : "10:00",
     end: a ? new Date(a.ends_at).toTimeString().slice(0, 5) : "12:00",
     capacity: String(a?.capacity ?? 6),
+    minimumAge: String(a?.minimum_age ?? 16),
     cost: String(a?.cost_inr ?? 0),
     mode: a?.join_mode ?? "instant",
     visibility: a?.visibility ?? "public",
@@ -123,7 +124,7 @@ export function ActivityEditor({
       activityType: d.type as QuestActivityType,
       activityDetails: { teamSize: Number(d.team) },
       estimatedCost: { amount: Number(d.cost), currency: "INR" },
-      minimumAge: 16,
+      minimumAge: Number(d.minimumAge),
       featured: false,
       visibility: d.visibility === "invite-only" ? "invite-only" : "public",
       joinMode: d.mode,
@@ -132,7 +133,7 @@ export function ActivityEditor({
       ["activityType"],
       ["title", "description", "estimatedCost"],
       ["locationLabel", "date", "startTime", "endTime"],
-      ["capacity", "teamSize"],
+      ["capacity", "teamSize", "minimumAge"],
     ];
     const errors = result.success
       ? []
@@ -171,6 +172,7 @@ export function ActivityEditor({
           starts_at: new Date(d.date + "T" + d.start).toISOString(),
           ends_at: new Date(d.date + "T" + d.end).toISOString(),
           capacity: Number(d.capacity),
+          minimum_age: Number(d.minimumAge),
           cost_inr: Number(d.cost),
           join_mode: d.mode,
           visibility: d.visibility,
@@ -252,6 +254,7 @@ export function ActivityEditor({
         <Section>
           {fields([
             ["capacity", "Capacity including host"],
+            ["minimumAge", "Minimum age (16?100)"],
             ["requirements", "Participation requirements"],
           ])}
           {d.type === "team-sport" && fields([["team", "Players per team"]])}

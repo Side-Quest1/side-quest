@@ -17,9 +17,9 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  control: 10,
-  card: 18,
-  panel: 24,
+  control: 8,
+  card: 16,
+  panel: 20,
   pill: 999,
 } as const;
 

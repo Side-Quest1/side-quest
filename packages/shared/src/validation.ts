@@ -52,7 +52,7 @@ export function validateQuestCreation(input: QuestCreationInput, now: Date = new
       (!Number.isInteger(input.activityDetails?.teamSize) || (input.activityDetails?.teamSize ?? 0) < 1 || (input.activityDetails?.teamSize ?? 0) > input.capacity)) {
     errors.teamSize = "Team size must be a whole number between 1 and capacity";
   }
-  if (input.minimumAge < 16 || input.minimumAge > 100) errors.minimumAge = "Minimum age must be between 16 and 100";
+  if (!Number.isInteger(input.minimumAge) || input.minimumAge < 16 || input.minimumAge > 100) errors.minimumAge = "Minimum age must be between 16 and 100";
   if (input.estimatedCost && (input.estimatedCost.amount < 0 || !Number.isFinite(input.estimatedCost.amount))) errors.estimatedCost = "Cost must be zero or greater";
   return Object.keys(errors).length ? { success: false, errors } : { success: true, data: input };
 }

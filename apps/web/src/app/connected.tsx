@@ -46,9 +46,12 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     );
   },
   Heading: ({ children }) => <h2 className="sq-heading">{children}</h2>,
+  GroupBody: ({ open, children }) => <div className="sq-profile-body" hidden={!open}>{children}</div>,
+  CalendarDays: ({ days, selected, choose }) => <div className="sq-calendar" aria-label="Choose birth day">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => <span key={day}>{day}</span>)}{days.map((day, i) => day === null ? <span key={i} /> : <button type="button" key={i} aria-pressed={day === selected} aria-label={`Day ${day}`} onClick={() => choose(day)}>{day}</button>)}</div>,
+  Location: ({ children }) => <p className="sq-location"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 10V6a2 2 0 0 1 2-2h4"/></svg>{children}</p>,
   Cover: ({ title, kicker, subtitle, image }) => (
     <header
-      className="sq-cover motion-enter"
+      className="sq-cover"
       style={{
         backgroundImage:
           "linear-gradient(0deg,rgba(12,29,23,.85),rgba(12,29,23,.08) 95%),url(" +
@@ -194,7 +197,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
             aria-current={tab === current ? "page" : undefined}
             onClick={() => choose(tab)}
           >
-            {tab === "Create" ? "+ Create" : tab}
+            {tab === "Create" ? "+ Create" : tab === "My Activities" ? "Quests" : tab}
           </button>
         ),
       )}
@@ -214,8 +217,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       />
     </label>
   ),
-  Action: ({ label, press, disabled }) => (
-    <Button onClick={press} disabled={disabled}>
+  Action: ({ label, press, disabled, expanded }) => (
+    <Button onClick={press} disabled={disabled} aria-expanded={expanded}>
       {label}
     </Button>
   ),

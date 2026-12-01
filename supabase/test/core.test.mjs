@@ -34,8 +34,8 @@ test("migration enforces isolation, host approval, capacity, blocks and chat mem
     const {
       rows: [{ id: q }],
     } =
-      await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode)
-      values('Walk','Group walk','Central',now()+interval '1 day',now()+interval '2 days',2,'approval') returning id`);
+      await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode,minimum_age)
+      values('Walk','Group walk','Central',now()+interval '1 day',now()+interval '2 days',2,'approval',18) returning id`);
     const change = (action, target = null) =>
       db.query("select public.change_participation($1,$2,$3)", [
         q,

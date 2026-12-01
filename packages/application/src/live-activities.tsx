@@ -16,7 +16,9 @@ import { useAccount } from "@sidequest/adapters/use-account";
 import { Discovery, useDiscovery } from "./discovery";
 import { ActivityEditor } from "./activity-editor";
 import { AccountHistory } from "./account-history";
+import { ProfileGroup } from "./profile-group";
 import { Preferences } from "./preferences";
+import { BirthDate, birthDateISO } from "./birth-date";
 import { finishOnboarding, onboardingKey } from "./onboarding-recovery";
 import { imageForCategory } from "@sidequest/shared";
 
@@ -27,6 +29,9 @@ export type Controls = {
     removeItem: (k: string) => Promise<void>;
   };
   Heading: ComponentType<{ children: ReactNode }>;
+  Location: ComponentType<{ children: ReactNode }>;
+  GroupBody: ComponentType<{ open: boolean; children: ReactNode }>;
+  CalendarDays: ComponentType<{ days: (number | null)[]; selected: number; choose: (day: number) => void }>;
   areaLocation:()=>Promise<{latitude:string;longitude:string}>;
   FeedList: ComponentType<{header:ReactNode;ids:string[];render:(id:string)=>ReactNode;footer:ReactNode}>;
   Cover: ComponentType<{
@@ -68,6 +73,7 @@ export type Controls = {
     label: string;
     press: () => void;
     disabled?: boolean;
+    expanded?: boolean;
   }>;
 };
 
@@ -91,8 +97,8 @@ export function LiveActivities({
   const welcome = (
     <ui.Cover
       kicker="SideQuest"
-      title="Your next story starts here."
-      subtitle="Not Dating. Not Networking. Just Doing Things."
+      title="Find people to do things with"
+      subtitle="Local activities, small groups, and plans worth showing up for"
     />
   );
   if (!db)
@@ -220,7 +226,7 @@ function Onboarding({
       if (typeof draft.area?.latitude === "string" && typeof draft.area?.longitude === "string") setArea(draft.area);
       if (Array.isArray(draft.interests)) setInterests(draft.interests.filter((id: string) => QUEST_CATEGORIES.some((c) => c.id === id)));
       setStep(1);
-      setStatus("Your unfinished setup was restored. Review it and finish again. Re-enter your date of birth if you want to request verification.");
+      setStatus("Your unfinished setup was restored. Review it and finish again. Re-enter your date of birth to save your age eligibility.");
     }).catch((error) => { if (active) setStatus(message(error)); })
       .finally(() => { if (active) setRestoring(false); });
     return () => { active = false; };
@@ -261,8 +267,10 @@ function Onboarding({
       },
       verification: async () => {
       if (birthDate.trim()) {
-        const verification = await db.rpc("submit_age_verification", {
-          birth_date: birthDate.trim(),
+        const iso = birthDateISO(birthDate.trim());
+        if (!iso) throw new Error("Enter your date of birth as DD-MM-YYYY");
+        const verification = await db.rpc("save_birth_date", {
+          birth_date: iso,
         });
         if (verification.error) throw verification.error;
       }
@@ -281,8 +289,8 @@ function Onboarding({
       <Section>
         <Cover
           kicker="Welcome to SideQuest"
-          title={step === 0 ? "Make your free time memorable." : step === 1 ? "Tell us your kind of plan." : "One last step before you explore."}
-          subtitle="Small plans, real people, and a reason to leave the group chat."
+          title={step === 0 ? "Make room for a local plan" : step === 1 ? "Choose your interests" : "Get ready to join a quest"}
+          subtitle="Find activities around you and people to share them with"
         />
         {step === 0 ? (
           <Section>
@@ -324,9 +332,9 @@ function Onboarding({
         ) : (
           <Section>
             <Heading>Help keep SideQuest safe.</Heading>
-            <Label>Age verification is needed before hosting or joining. A moderator reviews this request.</Label>
-            <Field label="Date of birth (YYYY-MM-DD)" value={birthDate} change={setBirthDate} />
-            <Action label={birthDate ? "Finish and request verification" : "Finish setup for now"} disabled={busy} press={() => void finish()} />
+            <Label>You must be at least 16. Each quest may require a higher age. Your date of birth stays private.</Label>
+            <BirthDate ui={ui} value={birthDate} change={setBirthDate} />
+            <Action label={birthDate ? "Save date of birth and finish" : "Finish setup for now"} disabled={busy} press={() => void finish()} />
             <Action label="Back" disabled={busy} press={() => setStep(1)} />
           </Section>
         )}
@@ -577,7 +585,7 @@ function Activities({
       }
       if (!data) {
         setTab("Profile");
-        setNotice("Age verification is required before publishing. Submit your date of birth in Profile and wait for moderator approval.");
+        setNotice("Add your date of birth in Profile before publishing. SideQuest requires an age of at least 16.");
         return;
       }
     }
@@ -647,7 +655,7 @@ function Activities({
             <ui.Heading>Alerts</ui.Heading>
             {alerts.length === 0 && (
               <Section>
-                <Heading>Your plans are quiet for now.</Heading>
+                <ui.Cover title="Your next plan starts here" kicker="Alerts" subtitle="Find an activity and make room for a new group" image={imageForCategory("social")} />
                 <Label>When someone joins, requests access, or sends a message, it will appear here.</Label>
                 <Action label="Explore activities" press={() => setTab("Discover")} />
               </Section>
@@ -679,9 +687,9 @@ function Activities({
           </Section>
         ) : !creating && !detail && tab === "Profile" ? (
           <Section>
-            <ui.Heading>Profile</ui.Heading>
+            <ui.Cover title={name || "Your SideQuest profile"} kicker="Your local life" subtitle="Your details, preferences, and the plans you save" image={imageForCategory("adventure")} />
+            <ProfileGroup ui={ui} title="Personal details" summary="Name, avatar, bio, city, and interests" initiallyOpen>
             <Field label="Display name" value={name} change={setName} />
-            <ui.Theme />
             <ui.Choices
               label="Profile avatar"
               current={avatar}
@@ -689,33 +697,11 @@ function Activities({
               choose={setAvatar}
             />
             <Field label="Bio" value={bio} change={setBio} />
-            {ui.DeviceAlerts && <ui.DeviceAlerts db={db} user={user} />}
-            <Preferences
-              db={db}
-              user={user}
-              ui={ui}
-              saved={() => setRevision((n) => n + 1)}
-            />
-            <AccountHistory
-              ui={ui}
-              db={db}
-              user={user}
-              open={(id) => {
-                setDetail(id);
-                setTab("Discover");
-              }}
-            />
             <Field label="City" value={city} change={setCity} />
             <Field
               label="Interests (comma separated)"
               value={interests}
               change={setInterests}
-            />
-            <Action
-              label={
-                activityAlerts ? "Activity alerts on" : "Activity alerts off"
-              }
-              press={() => setActivityAlerts(!activityAlerts)}
             />
             {button("Save profile", async () => {
               const { error } = await db.from("account_profiles").upsert({
@@ -733,6 +719,42 @@ function Activities({
               if (error) throw error;
               setNotice("Profile saved.");
             })}
+            </ProfileGroup>
+            <ProfileGroup ui={ui} title="Discovery" summary="Choose the activities, areas, and budgets that suit you">
+            <Preferences
+              db={db}
+              user={user}
+              ui={ui}
+              saved={() => setRevision((n) => n + 1)}
+            />
+            </ProfileGroup>
+            <ProfileGroup ui={ui} title="Appearance and notifications" summary="Theme, activity alerts, and device notifications">
+              <ui.Theme />
+            <Action
+              label={
+                activityAlerts ? "Activity alerts on" : "Activity alerts off"
+              }
+              press={() => setActivityAlerts(!activityAlerts)}
+            />
+              {ui.DeviceAlerts && <ui.DeviceAlerts db={db} user={user} />}
+              {button("Save notification preference", async () => {
+                const { error } = await db.from("account_profiles").update({ activity_alerts: activityAlerts }).eq("user_id", user);
+                if (error) throw error;
+                setNotice("Notification preference saved");
+              })}
+            </ProfileGroup>
+            <ProfileGroup ui={ui} title="Saved activities and safety" summary="Date of birth, saved quests, blocked users, and reports">
+            <AccountHistory
+              ui={ui}
+              db={db}
+              user={user}
+              open={(id) => {
+                setDetail(id);
+                setTab("Discover");
+              }}
+            />
+            </ProfileGroup>
+            <ProfileGroup ui={ui} title="Account security" summary="Password and account deletion">
             <Field
               label="New password"
               value={newPassword}
@@ -760,6 +782,7 @@ function Activities({
                 if (error) throw error;
                 await db.auth.signOut({ scope: "local" });
               })}
+            </ProfileGroup>
           </Section>
         ) : chat ? (
           <Section>
@@ -944,8 +967,9 @@ function Activities({
                             : "Joined"}
                       </Label>
                     )}
+                    <ui.Location>{a.area}</ui.Location>
                     <Label>
-                      {new Date(a.starts_at).toLocaleString()} · {a.area} ·{" "}
+                      {new Date(a.starts_at).toLocaleString()} ·{" "}
                       {a.available_spots} spots · ₹{a.cost_inr} · {a.state}
                     </Label>
                     <Section>

@@ -535,3 +535,35 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 - No physical-device runtime verification was performed. Android export and the JSX check do not establish runtime correctness.
 - New checkpoints cannot identify historical partial onboarding saves created before this recovery implementation.
 - User requested committing and pushing all current project changes on the existing branch; no database deployment is part of this push.
+
+## November 28, 2026 — Shorter navigation and demo lint cleanup
+
+- Renamed the connected web and mobile navigation label from My Activities to Quests. Internal tab identifiers and hosted/joined/pending behavior remain unchanged.
+- Replaced the demo page's internal anchor with Next Link.
+- Replaced the effect-driven date state with a local calendar subscription using a stable Tomorrow server snapshot. The displayed date refreshes every minute, including across local midnight, without a server/client locale mismatch on hydration.
+- Web and mobile typechecks passed with exit 0. All 7 onboarding recovery tests and 16 shared repository tests passed with exit 0.
+- Web lint and the production build both passed with exit 0; the two previously reported demo lint errors are resolved.
+- Browser verification was attempted but blocked by an unavailable browser access host. Visual navigation stability, signed-in onboarding recovery, and the real join/approval/chat flow remain unverified; unit tests are not substitutes for those checks.
+
+## December 1, 2026 — Typography and approved visual polish
+
+- Applied the approved neighborhood activity-board direction: consistent spacing, quieter controls and surfaces, smaller radii, clearer discovery/onboarding copy, route markers beside locations, and reduced duplicate entrance motion. Features and section order are retained.
+- Followed the unslop methodology by Damir Sokolovsky (https://heydamir.design/unslop), CC BY 4.0.
+- Replaced the connected interface's Inter/Manrope typography with locally bundled DM Sans across web headings/body and mobile text, buttons, and inputs. The variable font and OFL license come from the Google Fonts `ofl/dmsans` distribution. Existing font assets are retained to avoid discarding prior work.
+- Web uses Next's local font loader with swap display; Expo loads the bundled font before rendering screens. No runtime font-service request is required.
+- UI and web typechecks and the native JSX regression check passed with exit 0. Font appearance and weight rendering on a physical device remain unverified.
+- Mobile typecheck initially found an orphaned animation cleanup from the preceding styling pass; removed it and reran successfully (exit 0). Web lint, web production build, and Android export also passed with exit 0. The exported Android assets include DMSans.ttf.
+
+## December 1, 2026 — Profile organization, photos, and event age rules
+
+- Grouped Profile into Personal details, Discovery, Appearance and notifications, Saved activities and safety, and Account security. Collapsing a group retains its mounted fields and unsaved edits. Toggles expose expanded state to assistive technology.
+- Added photo-led Profile and empty Alerts covers using the existing image collection, plus a short web group-opening transition. Existing reduced-motion rules suppress motion when requested.
+- Added a shared DOB calendar with year/month selection and a seven-column day grid on web and mobile. Visible dates use DD-MM-YYYY; strict calendar validation converts them to ISO date-only values for storage. Saved DOB is read back only for the authenticated account.
+- Implemented the confirmed policy: accounts must be at least 16; hosts can set each quest's minimum age from 16 through 100. Removed moderator age approval from the interface. DOB remains self-declared, not independently verified.
+- Added forward-only migration `202612010020_event_minimum_age.sql`: replaces moderator approval with self-service DOB, restricts DOB reads to the owner, enforces event age rules in database visibility/participation/edit paths, and removes the old teen/adult cohort split. Database age calculations consistently use today's Asia/Kolkata calendar date, including the exact birthday; they do not calculate age at a future event date.
+- Locked DOB and activity rows around eligibility changes so edits cannot bypass participation rules. Tests cover rejected DOB/minimum-age changes for active memberships; concurrent transaction races have not been separately load-tested.
+- Final confirmed checks: shared/UI/web/mobile typechecks exit 0; shared tests 17 passed, application tests 9 passed, database tests 4 passed, native JSX tree test 1 passed (all exit 0); web lint and web production build exit 0.
+- Final Android export exited 0 (1,316 modules; bundled DM Sans and trail image). Only the harmless NO_COLOR/FORCE_COLOR environment warning was emitted. `git diff --check` exited 0; Git reported LF/CRLF conversion notices for existing working-copy files.
+- Linked Supabase dry-run exited 0 and listed only the new migration. The linked target is production; no migration has been applied remotely. Deploy this migration before using the new DOB RPCs and minimum-age field against the live backend.
+- Completion follow-up: applied `202612010020_event_minimum_age.sql` to production project `side-quest` (`xxdudusqpdmijskmjwah`) after the user requested completion and push. `supabase db push --linked --yes` exited 0 and confirmed that single migration was applied. This supersedes the pending-deployment note above; end-to-end signed-in behavior remains unverified.
+- Native-tree validation is static, and Android export is a bundle check. No signed-in browser or physical-device interaction was verified in this pass. Calendar usability, profile expansion, photo rendering, and device animation/font behavior still need runtime review.

@@ -43,6 +43,7 @@ export type LiveActivity = {
   requirements: string;
   type_notes: string;
   team_size: number | null;
+  minimum_age?: number;
   activity_host?: string;
   participations: { user_id: string; status: string }[];
 };
