@@ -36,6 +36,29 @@ import Constants from "expo-constants";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Image as ExpoImage } from "expo-image";
 
+type Pin = ComponentProps<ComponentProps<typeof LiveActivities>["ui"]["PhotoMap"]>["pins"][number];
+
+function PinPhoto({ pin, active, settled }: { pin: Pin; active: boolean; settled?: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const fallback = require("../../packages/ui/assets/trail.jpg");
+  return <View style={{
+    width: 52, height: 52, padding: 2, borderWidth: 2, borderRadius: 15, overflow: "hidden",
+    backgroundColor: immersive.photoBackground, borderColor: active ? "#C8F169" : immersive.photoText,
+  }}>
+    <ExpoImage source={failed ? fallback : { uri: pin.image }} placeholder={fallback}
+      style={{ flex: 1, borderRadius: 10 }} contentFit="cover" onError={() => setFailed(true)}
+      onDisplay={settled} cachePolicy="memory-disk" />
+  </View>;
+}
+
+function GooglePhotoPin({ pin, active, choose }: { pin: Pin; active: boolean; choose: (id: string) => void }) {
+  const [painted, setPainted] = useState(false);
+  return <Marker coordinate={pin} title={pin.title} zIndex={active ? 2 : 1}
+    onPress={() => choose(pin.id)} tracksViewChanges={!painted}>
+    <PinPhoto pin={pin} active={active} settled={() => setPainted(true)} />
+  </Marker>;
+}
+
 const Viewport = createContext<Set<() => void> | null>(null);
 const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   areaLocation:async()=>{
@@ -200,25 +223,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         camera.current?.setCamera({ center: first, zoom: 13 });
       } else camera.current?.fitToCoordinates(pins, { edgePadding: { top: 60, left: 45, bottom: 60, right: 45 }, animated: false });
     }, [configured, first, pins]);
-    const [mapReady, setMapReady] = useState(false);
-    const card = (pin: (typeof pins)[number]) => <View style={{
-      width: 52, height: 52, padding: 2, borderWidth: 2, borderRadius: 15, overflow: "hidden",
-      backgroundColor: immersive.photoBackground, borderColor: pin.id === selected ? "#C8F169" : immersive.photoText,
-    }}><ExpoImage source={{ uri: pin.image }} placeholder={require("../../packages/ui/assets/trail.jpg")}
-      style={{ flex: 1, borderRadius: 10 }} contentFit="cover" /></View>;
     if (configured) return <MapView ref={camera} provider={PROVIDER_GOOGLE}
       style={{ flex: 1 }} accessibilityLabel={title} userInterfaceStyle={theme.background === themes.dark.background ? "dark" : "light"}
       initialRegion={{ latitude: first?.latitude ?? 17.39, longitude: first?.longitude ?? 78.47, latitudeDelta: .11, longitudeDelta: .11 }}
-      onMapReady={() => setMapReady(true)} showsMyLocationButton={false} showsUserLocation={false}
-    >{pins.map(pin => <Marker key={pin.id} coordinate={pin} title={pin.title} zIndex={pin.id === selected ? 2 : 1}
-      onPress={() => choose(pin.id)} tracksViewChanges={!mapReady}>{card(pin)}</Marker>)}</MapView>;
+      showsMyLocationButton={false} showsUserLocation={false}
+    >{pins.map(pin => <GooglePhotoPin key={`${pin.id}:${pin.id === selected}`} pin={pin}
+      active={pin.id === selected} choose={choose} />)}</MapView>;
     const scale = Math.max(.035, ...pins.map(pin => Math.max(Math.abs(pin.latitude - (first?.latitude ?? 0)), Math.abs(pin.longitude - (first?.longitude ?? 0)))));
     return <View style={{ flex: 1, backgroundColor: immersive.mapDark }}>
       {pins.slice(0, 16).map(pin => <Pressable key={pin.id} accessibilityRole="button" accessibilityLabel={pin.title}
         accessibilityState={{ selected: pin.id === selected }} onPress={() => choose(pin.id)}
         style={{ position: "absolute", left: `${46 + (pin.longitude - (first?.longitude ?? 0)) * 32 / scale}%`,
           top: `${33 - (pin.latitude - (first?.latitude ?? 0)) * 23 / scale}%`, zIndex: pin.id === selected ? 2 : 1 }}>
-        {card(pin)}
+        <PinPhoto pin={pin} active={pin.id === selected} />
       </Pressable>)}
       <Text style={{ position: "absolute", left: 16, bottom: 38, color: immersive.photoText }}>
         {pins.length ? "Approximate areas · Map preview" : "No mapped quests in this selection"}

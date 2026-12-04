@@ -7,7 +7,6 @@ import { flushSync } from "react-dom";
 import { PhotoMap } from "./photo-map";
 import { immersive } from "@sidequest/ui";
 import trail from "../../../../packages/ui/assets/trail.jpg";
-import { activityCode } from "@sidequest/application/share";
 
 const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   areaLocation:()=>new Promise((resolve,reject)=>{
@@ -161,6 +160,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   },
   Links: function Links({ item }) {
     const [code, setCode] = useState<boolean[][]>();
+    const [loadingCode, setLoadingCode] = useState(false);
+    const [codeError, setCodeError] = useState(false);
     const link = "/activity/" + item.id;
     return (
       <div className="sq-share">
@@ -177,16 +178,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
           Map of area
         </a>
         <button
-          onClick={() =>
-            setCode(
-              code
-                ? undefined
-                : activityCode(new URL(link, location.origin).href),
-            )
-          }
+          disabled={loadingCode}
+          onClick={() => {
+            if (code) { setCode(undefined); return; }
+            setLoadingCode(true);
+            setCodeError(false);
+            void import("@sidequest/application/share").then(({ activityCode }) => {
+              setCode(activityCode(new URL(link, location.origin).href));
+            }).catch(() => setCodeError(true)).finally(() => setLoadingCode(false));
+          }}
         >
-          {code ? "Hide QR code" : "Show QR code"}
+          {code ? "Hide QR code" : loadingCode ? "Loading QR code…" : "Show QR code"}
         </button>
+        {codeError && <p role="status">The QR code could not load. Use the activity link.</p>}
         {code && (
           <svg
             aria-label="Scannable activity link"

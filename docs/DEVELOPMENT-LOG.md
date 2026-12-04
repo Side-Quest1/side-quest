@@ -718,3 +718,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:37:57 +0530 — Compress the web font and label the participant stack
 
 - Encoded the existing DM Sans font as WOFF2 for web, removed Discover entrance motion, fixed the axe name-without-role finding, and increased the native back target to 44px.
+
+## 2026-12-04 21:39:12 +0530 — Defer sharing code and keep native photo markers fresh
+
+- Deferred QR generation until requested and preconnected to the configured data service after a 2.516s median. Native Google markers retain snapshot tracking until their image displays.

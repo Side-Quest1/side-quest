@@ -31,6 +31,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />}
         <script
           dangerouslySetInnerHTML={{
             __html: `try{var m=localStorage.getItem("sidequest-theme");var d=m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){}`,
