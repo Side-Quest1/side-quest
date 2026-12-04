@@ -59,6 +59,7 @@ export type Controls = {
 
   PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
   DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
+  MapTeaser: ComponentType<{ title?: string; area?: string; open?: () => void; loading: boolean }>;
   FeedSummary: ComponentType<{ spots: number; groupSize: number; host?: string }>;
   FeedActions: ComponentType<{ children: ReactNode }>;
   SwipePane: ComponentType<{ children: ReactNode; previous: () => void; next: () => void }>;

@@ -101,4 +101,5 @@ export const immersive = {
   enter: 240,
   ease: "cubic-bezier(.22,.7,.22,1)",
   touchTarget: 44,
+  spring: { stiffness: 260, damping: 34, mass: 0.9 },
 } as const;

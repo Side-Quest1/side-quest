@@ -139,6 +139,11 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </section>
     </div>;
   },
+  MapTeaser: ({ title, area, open, loading }) => <section className="sq-map-teaser">
+    <h2 className="sq-heading">{title ?? (loading ? "Finding activities…" : "Explore another area")}</h2>
+    <p>{area}</p>
+    {open && <Button onClick={open}>View activity</Button>}
+  </section>,
   FeedSummary: ({ spots, groupSize, host }) => <div className="sq-feed-summary">
     <div className="sq-avatar-stack" role="group" aria-label={`${groupSize} participants`}>
       {Array.from({ length: Math.min(3, Math.max(0, groupSize)) }, (_, index) =>
@@ -217,7 +222,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     );
   },
   Screen: ({ children, footer, contentKey, back, virtualized }) => (
-    <div className="sq-shell" style={{
+    <div className="sq-shell" data-connected style={{
       "--sq-photo-background": immersive.photoBackground,
       "--sq-photo-text": immersive.photoText,
       "--sq-photo-scrim": immersive.photoScrim,

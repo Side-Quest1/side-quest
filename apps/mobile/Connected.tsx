@@ -267,6 +267,16 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </View>
     </ScrollView>;
   },
+  MapTeaser: function MapTeaser({ title, area, open, loading }) {
+    const { theme } = useTheme();
+    return <View style={{ minHeight: 152, paddingVertical: 8, gap: 8 }}>
+      <Text accessibilityRole="header" numberOfLines={2} style={{ fontSize: 26, color: theme.textPrimary }}>
+        {title ?? (loading ? "Finding activities…" : "Explore another area")}
+      </Text>
+      <Text numberOfLines={1} style={{ color: theme.textSecondary }}>{area}</Text>
+      {open && <Button onPress={open}>View activity</Button>}
+    </View>;
+  },
   FeedSummary: ({ spots, groupSize, host }) => <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
     <View accessibilityLabel={`${groupSize} participants`} style={{ flexDirection: "row", paddingLeft: 6 }}>
       {Array.from({ length: Math.min(3, Math.max(0, groupSize)) }, (_, index) =>
@@ -398,9 +408,9 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       void AccessibilityInfo.isReduceMotionEnabled().then((reduced) => {
         if (!active || reduced) return;
         entrance.setValue(0);
-        Animated.timing(entrance, {
+        Animated.spring(entrance, {
           toValue: 1,
-          duration: 180,
+          ...immersive.spring,
           useNativeDriver: true,
         }).start();
       });

@@ -722,3 +722,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:39:12 +0530 — Defer sharing code and keep native photo markers fresh
 
 - Deferred QR generation until requested and preconnected to the configured data service after a 2.516s median. Native Google markers retain snapshot tracking until their image displays.
+
+## 2026-12-04 21:41:33 +0530 — Reserve the Discover teaser space during loading
+
+- Kept the masthead height consistent and reserved the active map teaser while recommendations are pending. Also reused a shared spring for native reduced-motion-aware transitions.

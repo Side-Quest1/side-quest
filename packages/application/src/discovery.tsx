@@ -384,21 +384,18 @@ export function Discovery({
         choose={(value) => changeSnap(["Map", "Nearby", "Feed"].indexOf(value))}
       />
     </Section>
-    {active && (snap === 0 ? <Section>
-      <Heading>{active.title}</Heading>
-      <ui.Location>{active.area}</ui.Location>
-      <Action label="View activity" press={() => {
+    {snap === 0 ? <ui.MapTeaser title={active?.title} area={active?.area} loading={feed.loading}
+      open={active ? () => {
         open(active.id);
         void feed.service.record(active.id, "detail").catch(() => {});
-      }} />
-    </Section> : <ui.SwipePane previous={() => stepPhoto(-1)} next={() => stepPhoto(1)}>
+      } : undefined} /> : active && <ui.SwipePane previous={() => stepPhoto(-1)} next={() => stepPhoto(1)}>
       {card(active)}
       {snap === 2 && <Section>
         <Label>{activeIndex + 1} of {rows.length}</Label>
         <Action label="Previous photo" tone="quiet" disabled={activeIndex === 0} press={() => stepPhoto(-1)} />
         <Action label="Next photo" tone="quiet" disabled={activeIndex >= rows.length - 1} press={() => stepPhoto(1)} />
       </Section>}
-    </ui.SwipePane>)}
+    </ui.SwipePane>}
     {snap !== 2 && mapped.length > 1 && <Choices label="Map locations"
       current={selected?.id ?? ""} values={mapped.map(item => item.id)} labels={mapped.map(item => item.title)} choose={setPin} />}
     {header}
