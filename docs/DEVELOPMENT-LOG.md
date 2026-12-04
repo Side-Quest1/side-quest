@@ -702,3 +702,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:33:19 +0530 — Prioritize photos in the mobile sheet and desktop feed
 
 - Moved expanded-feed photos ahead of search controls, quieted supporting actions and extended the desktop rail to connected destinations. Removed the superseded map control and added sheet and swipe coverage to the browser fixture.
+
+## 2026-12-04 21:34:00 +0530 — Verify approximate map coordinates at the renderer boundary
+
+- Added regression tests for coordinate rounding, missing and invalid values, and resized pin imagery.

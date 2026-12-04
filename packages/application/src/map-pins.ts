@@ -9,7 +9,7 @@ export type MapPin = {
   longitude: number;
 };
 
-export function approximatePins(items: LiveActivity[]): MapPin[] {
+export function approximatePins(items: Pick<LiveActivity, "id" | "title" | "category" | "latitude" | "longitude">[]): MapPin[] {
   return items.flatMap(item => {
     if (item.latitude == null || item.longitude == null) return [];
     const latitude = Number(item.latitude);
