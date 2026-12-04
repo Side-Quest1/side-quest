@@ -737,7 +737,8 @@ function Activities({
           </Section>
         ) : !creating && !detail && tab === "Profile" ? (
           <Section>
-            <ui.Cover title={name || "Your SideQuest profile"} kicker="Your local life" subtitle="Your details, preferences, and the plans you save" image={imageForCategory("adventure")} />
+            <ui.Cover title={name || "Your SideQuest profile"} kicker="Profile" variant="compact" priority
+              subtitle={city || "Your details, preferences, and plans"} image={imageForCategory("adventure", 768)} />
             <ProfileGroup ui={ui} title="Personal details" summary="Name, avatar, bio, city, and interests" initiallyOpen>
             <Field label="Display name" value={name} change={setName} />
             <ui.Choices

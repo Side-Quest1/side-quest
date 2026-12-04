@@ -694,3 +694,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:31:20 +0530 — Give Alerts a persistent photo header
 
 - Added a compact activity photo above both populated and empty alert states, retaining the date grouping, read state and navigation.
+
+## 2026-12-04 21:31:20 +0530 — Refresh the grouped Profile photo cover
+
+- Gave Profile a shorter photo header with the current city and preserved editable details, saved activities, safety, appearance and account groups.
