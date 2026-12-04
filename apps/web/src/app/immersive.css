@@ -109,3 +109,14 @@ html[data-theme="dark"] {
     @keyframes sq-photo-depth { from { transform:scale(1.03); } to { transform:scale(1.1) translateY(3%); } }
   }
 }
+
+.sq-create-stage { display:grid; gap:20px; align-items:start; }
+.sq-create-fields,.sq-create-progress { min-width:0; display:grid; gap:12px; }
+.sq-create-progress { font-size:.85rem; color:var(--text-secondary); }
+.sq-create-progress progress { display:block; width:100%; height:6px; accent-color:var(--accent); }
+.sq-photo-compact { min-height:210px; }
+.sq-photo-compact .sq-photo-copy > h1 { font-size:clamp(1.6rem,3vw,2.4rem); }
+@media (min-width:768px) {
+  .sq-create-stage { grid-template-columns:minmax(0,1fr) minmax(245px,.7fr); }
+  .sq-create-preview { position:sticky; top:20px; }
+}

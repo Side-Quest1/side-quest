@@ -56,6 +56,7 @@ export type Controls = {
   transitionToDetail?: (navigate: () => void) => void;
   DetailMap: ComponentType<{ children: ReactNode }>;
   ChatStage: ComponentType<{ image?: string; children: ReactNode }>;
+  CreateStage: ComponentType<{ step: number; total: number; preview: ReactNode; children: ReactNode }>;
 
   PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
   DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;

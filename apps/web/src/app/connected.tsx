@@ -103,6 +103,15 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       document.startViewTransition(() => flushSync(navigate));
     } else navigate();
   },
+  CreateStage: ({ step, total, preview, children }) => <div className="sq-create-stage">
+    <section className="sq-create-fields">
+      <div className="sq-create-progress"><label htmlFor="quest-progress">Step {step} of {total}</label>
+        <progress id="quest-progress" max={total} value={step} />
+      </div>
+      {children}
+    </section>
+    <aside className="sq-create-preview" aria-label="Live quest preview">{preview}</aside>
+  </div>,
   DetailMap: ({ children }) => <div className="sq-detail-map">{children}</div>,
   ChatStage: ({ image, children }) => <div className="sq-chat-stage">
     {/* eslint-disable-next-line @next/next/no-img-element */}

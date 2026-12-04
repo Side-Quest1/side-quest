@@ -279,6 +279,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     });
     return <View {...swipe.panHandlers}>{children}</View>;
   },
+  CreateStage: function CreateStage({ step, total, preview, children }) {
+    const { theme } = useTheme();
+    return <View style={{ gap: 16 }}>
+      <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: step, text: `Step ${step} of ${total}` }} style={{ gap: 8 }}>
+        <Text style={{ color: theme.textSecondary }}>Step {step} of {total}</Text>
+        <View style={{ height: 6, backgroundColor: theme.surfaceSecondary, borderRadius: 3 }}>
+          <View style={{ width: `${step / total * 100}%`, height: 6, backgroundColor: theme.primary, borderRadius: 3 }} />
+        </View>
+      </View>
+      {children}
+      {preview}
+    </View>;
+  },
   DetailMap: ({ children }) => <View style={{ height: 250, borderRadius: 16, overflow: "hidden" }}>{children}</View>,
   ChatStage: function ChatStage({ image, children }) {
     const { theme } = useTheme();

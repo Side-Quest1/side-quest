@@ -682,3 +682,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:30:05 +0530 — Give quest detail and chat a shared photo context
 
 - Added a reduced-motion-aware web shared-element path, approximate Google Maps preview, participant counts, and a blurred chat sheet on both platforms. The detail read still refreshes through the existing authenticated adapter.
+
+## 2026-12-04 21:31:00 +0530 — Turn Create into five guided questions
+
+- Kept the five validation groups and draft storage, gave each step one prompt, and added accessible progress and a continuously updated photo preview.
