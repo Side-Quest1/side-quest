@@ -714,3 +714,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:35:58 +0530 — Remove the extra client-load waterfall on Discover
 
 - Made connected routes load their client entry directly with matching server and browser account placeholders. Measured the original immersive build at a 2.888s median under throttling before this optimization.
+
+## 2026-12-04 21:37:57 +0530 — Compress the web font and label the participant stack
+
+- Encoded the existing DM Sans font as WOFF2 for web, removed Discover entrance motion, fixed the axe name-without-role finding, and increased the native back target to 44px.

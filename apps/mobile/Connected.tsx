@@ -404,7 +404,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
                 alignSelf: "flex-start",
                 marginHorizontal: 20,
                 marginTop: 12,
-                minHeight: 40,
+                minHeight: immersive.touchTarget,
                 justifyContent: "center",
                 opacity: pressed ? 0.7 : 1,
               })}

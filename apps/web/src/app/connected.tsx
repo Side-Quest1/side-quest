@@ -141,7 +141,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     </div>;
   },
   FeedSummary: ({ spots, groupSize, host }) => <div className="sq-feed-summary">
-    <div className="sq-avatar-stack" aria-label={`${groupSize} participants`}>
+    <div className="sq-avatar-stack" role="group" aria-label={`${groupSize} participants`}>
       {Array.from({ length: Math.min(3, Math.max(0, groupSize)) }, (_, index) =>
         <span key={index} aria-hidden="true">{index === 0 ? host?.slice(0, 1).toUpperCase() || "●" : "●"}</span>)}
       {groupSize > 3 && <span aria-hidden="true">+{groupSize - 3}</span>}
@@ -212,7 +212,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </div>
     );
   },
-  Screen: ({ children, footer, contentKey, back }) => (
+  Screen: ({ children, footer, contentKey, back, virtualized }) => (
     <div className="sq-shell" style={{
       "--sq-photo-background": immersive.photoBackground,
       "--sq-photo-text": immersive.photoText,
@@ -230,7 +230,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         <strong>SideQuest</strong>
         {back && <button className="sq-back" type="button" onClick={back}>← Back</button>}
       </header>
-      <div key={contentKey} className={contentKey === "Discover::::" ? "sq-content" : "sq-content motion-enter"}>{children}</div>
+      <div key={contentKey} className={virtualized ? "sq-content" : "sq-content motion-enter"}>{children}</div>
       {footer}
     </div>
   ),

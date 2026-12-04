@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 
 const dmSans = localFont({
-  src:"../../../../packages/ui/assets/DMSans.ttf",
+  src:"../../../../packages/ui/assets/DMSans.woff2",
   weight:"100 900",
   variable: "--font-dm-sans",
   display: "swap",
