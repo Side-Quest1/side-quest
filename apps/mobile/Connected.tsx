@@ -22,7 +22,6 @@ import {
 } from "react-native";
 import {
   SafeAreaView,
-  useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {MobileSession} from "./session";
@@ -373,17 +372,18 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   },
   Nav: function Navigation({ current, choose }) {
     const { theme } = useTheme();
-    const { bottom } = useSafeAreaInsets();
     return (
       <View
         style={{
           flexDirection: "row",
-          borderRadius: 16,
+          borderTopLeftRadius: 16,
+          borderTopRightRadius: 16,
           padding: 4,
           borderWidth: 1,
           borderColor: theme.border,
           backgroundColor: theme.surface,
-          marginBottom: bottom,
+          // SafeAreaView already supplies the bottom gesture inset.
+          gap: 4,
         }}
       >
         {["Discover", "My Activities", "Create", "Alerts", "Profile"].map(
@@ -395,7 +395,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
               onPress={() => choose(tab)}
               style={{
                 flex: 1,
-                minHeight: 48,
+                minHeight: 56,
+                minWidth: 0,
                 borderRadius: 12,
                 alignItems: "center",
                 justifyContent: "center",
@@ -415,7 +416,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
                         : theme.textSecondary,
                 }}
               >
-                {tab === "Create" ? "+ Create" : tab === "My Activities" ? "Quests" : tab}
+                {tab === "My Activities" ? "Quests" : tab}
               </Text>
             </Pressable>
           ),

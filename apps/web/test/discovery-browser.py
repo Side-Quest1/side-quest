@@ -3,11 +3,12 @@ import base64
 import json
 import os
 import time
-from datetime import datetime, timedelta
+from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright, expect
 
-ORIGIN = "http://127.0.0.1:3408"
+ORIGIN = os.environ.get("SIDEQUEST_FIXTURE_ORIGIN", "http://127.0.0.1:3408")
+assert urlparse(ORIGIN).hostname == "127.0.0.1"
 USER = "00000000-0000-4000-8000-000000000001"
 HOST = "00000000-0000-4000-8000-000000000002"
 claims = {"sub": USER, "role": "authenticated", "exp": int(time.time()) + 3600}
@@ -27,10 +28,10 @@ def intercept(route):
     global pending
     parsed = urlparse(route.request.url)
     api_request = parsed.path.startswith(("/auth/v1/","/rest/v1/","/functions/v1/"))
-    if parsed.netloc == "127.0.0.1:3408" and not api_request:
+    if parsed.netloc == urlparse(ORIGIN).netloc and not api_request:
         return route.continue_()
     if not api_request:
-        return route.abort()
+        return route.continue_()
     path = parsed.path
     output = []
     if route.request.method == "OPTIONS":
@@ -52,7 +53,10 @@ def intercept(route):
         output = one if "id" in parse_qs(parsed.query) else [one]
     elif path.endswith("/participations"):
         output = [{"activity_id":records[0]["id"]}] if pending else []
-    elif path.endswith("/discovery_preferences") or path.endswith("/account_profiles"):
+    elif path.endswith("/account_profiles"):
+        output = {"user_id": USER, "display_name": "Fixture walker", "city": "Hyderabad",
+                  "interests": [], "activity_alerts": True, "bio": "", "avatar": "🌿"}
+    elif path.endswith("/discovery_preferences"):
         output = None
     elif path.endswith("/my_age_status"):
         output = 18
@@ -63,24 +67,36 @@ with sync_playwright() as p:
     browser = p.chromium.launch(channel=os.getenv("SIDEQUEST_BROWSER_CHANNEL","msedge"),headless=True)
     page = browser.new_page(timezone_id="Asia/Kolkata",color_scheme="light",reduced_motion="reduce")
     failures = []
+    artifacts = os.environ.get("SIDEQUEST_BROWSER_ARTIFACTS")
+    if artifacts:
+        Path(artifacts).mkdir(parents=True, exist_ok=True)
+    page.add_init_script("""document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = 'nextjs-portal{display:none!important}';
+      document.head.append(style);
+    });""")
+    page.on("requestfailed", lambda request: print("Network failure", urlparse(request.url).netloc, request.failure))
+    page.on("response", lambda response: print("HTTP", response.status, urlparse(response.url).netloc) if response.status >= 400 else None)
     page.route_web_socket("**/realtime/v1/**",lambda socket: None)
     page.on("pageerror",lambda e: failures.append(str(e)))
     page.route("**/*",intercept)
     page.goto(ORIGIN,wait_until="domcontentloaded",timeout=120000)
     expect(page.get_by_role("button",name="Sign in",exact=True)).to_be_visible(timeout=120000)
-    def widths():
+    def widths(screen):
         print("Layout:",page.locator("h1,h2").first.inner_text(),flush=True)
         for width in (320,375,390,430,768,1024,1440):
             page.set_viewport_size({"width":width,"height":830})
             page.wait_for_timeout(120)
+            if artifacts:
+                page.screenshot(path=Path(artifacts) / f"{screen}-{width}.png", animations="disabled")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,page.evaluate("Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.className,Math.round(e.getBoundingClientRect().right)])"))
     print("Checking sign-in widths",flush=True)
-    widths()
+    widths("sign-in")
     page.get_by_label("Email",exact=True).fill("fixture@example.test")
     page.get_by_label("Password",exact=True).fill("local-fixture")
     page.get_by_role("button",name="Sign in",exact=True).click()
     expect(page.get_by_text("Park walk 1",exact=True)).to_be_visible()
-    widths()
+    widths("discover")
     page.get_by_label("Search activities or areas").fill("walk")
     page.get_by_role("button",name="adventure",exact=True).click()
     page.get_by_role("button",name="More filters").click()
@@ -102,18 +118,18 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Cancel request",exact=True)).to_be_visible()
     page.get_by_role("button",name="Show QR code",exact=True).click()
     expect(page.get_by_role("img",name="Scannable activity link")).to_be_visible()
-    widths()
-    page.get_by_role("button",name="My Activities",exact=True).click()
+    widths("detail")
+    page.get_by_role("button",name="Quests",exact=True).click()
     page.get_by_role("button",name="Refresh",exact=True).click()
     expect(page.get_by_role("button",name="Cancel request",exact=True)).to_be_visible()
-    widths()
+    widths("quests")
     page.get_by_role("button",name="Profile",exact=True).click()
-    expect(page.get_by_role("heading",name="Discovery preferences")).to_be_visible()
-    widths()
+    expect(page.get_by_label("Display name",exact=True)).to_have_value("Fixture walker")
+    widths("profile")
     page.get_by_role("button",name="Alerts",exact=True).click()
-    expect(page.get_by_text("No alerts yet.",exact=True)).to_be_visible()
-    widths()
-    page.get_by_role("button",name="+ Create",exact=True).click()
+    expect(page.get_by_role("button",name="Explore activities",exact=True)).to_be_visible()
+    widths("alerts")
+    page.get_by_role("button",name="Create",exact=True).click()
     page.get_by_role("button",name="Next",exact=True).click()
     page.get_by_label("Title",exact=True).fill("Evening walk")
     page.get_by_label("What will you do?").fill("Walk in the park")
@@ -125,12 +141,18 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Next",exact=True).click()
     expect(page.get_by_text("Choose a future date",exact=True)).to_be_visible()
     page.reload()
-    page.get_by_role("button",name="+ Create",exact=True).click()
+    page.get_by_role("button",name="Create",exact=True).click()
     page.get_by_role("button",name="Next",exact=True).click()
     expect(page.get_by_label("Title",exact=True)).to_have_value("Evening walk")
     page.emulate_media(color_scheme="dark")
     expect(page.locator("html")).to_have_attribute("data-theme","dark")
-    widths()
+    widths("create")
+    page.goto(ORIGIN + "/demo",wait_until="domcontentloaded")
+    page.context.set_offline(True)
+    page.get_by_role("button", name="Lakeside morning walk").click()
+    expect(page.get_by_role("status")).to_have_text("The area map is unavailable. Use the directions link below.", timeout=15000)
+    page.context.set_offline(False)
+    expect(page.get_by_role("link", name="Get directions to this sample area", exact=False)).to_be_visible()
     assert not failures, failures
     print("PASS: 7 widths on sign-in, discovery, detail, my activities, profile, alerts and create. Filter/page reload, map, QR, pending refresh, future/past dates, draft reload and device color preference. Loopback API fixtures.")
     browser.close()

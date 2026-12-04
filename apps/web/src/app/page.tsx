@@ -441,7 +441,7 @@ function Preview() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f5ef]">
+    <div className="sq-preview min-h-screen bg-[#f6f5ef]">
       <header className="border-b border-[#29463a] bg-[#172b25] text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:flex-nowrap lg:px-10">
           <a href="#discover" className="text-2xl font-bold tracking-tight" aria-label="SideQuest home">
@@ -451,11 +451,12 @@ function Preview() {
             <a href="#discover" className="text-white">Discover</a>
             <a href="#how-it-works" className="hover:text-white">How it works</a>
           </nav>
-          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-            <Button variant="ghost" style={{ color: "#FFFFFF" }} aria-label="Open profile and settings" onClick={() => void openSettings()}>Profile</Button>
-            <Button variant="ghost" style={{ color: "#FFFFFF" }} onClick={() => { setShowMyQuests(true); void loadMyActivities(); }}>My activities</Button>
-            <Button variant="secondary" onClick={() => { setCreateReview(false); setShowCreate(true); }}>Create quest</Button>
-          </div>
+          <nav aria-label="Preview navigation" className="sq-preview-nav">
+            <a href="#discover">Discover</a>
+            <button type="button" onClick={() => { setShowMyQuests(true); void loadMyActivities(); }}>Quests</button>
+            <button type="button" data-create="true" onClick={() => { setCreateReview(false); setShowCreate(true); }}>Create</button>
+            <button type="button" aria-label="Open profile and settings" onClick={() => void openSettings()}>Profile</button>
+          </nav>
         </div>
       </header>
       <main id="discover" className="mx-auto max-w-7xl px-6 py-10 lg:px-10 lg:py-16">
@@ -648,7 +649,7 @@ function Preview() {
         <div className="fixed inset-0 z-20 flex items-end justify-center bg-[#172b25]/40 p-4 sm:items-center">
           <Card style={{ maxHeight: "90vh", maxWidth: 640, overflowY: "auto", width: "100%" }}>
             <div className="flex items-center justify-between">
-              <div><h2 className="text-2xl font-semibold text-[#172b25]">My activities</h2><p className="text-sm text-[#68756d]">Manage plans you host, joined, or requested.</p></div>
+              <div><h2 className="text-2xl font-semibold text-[#172b25]">Quests</h2><p className="text-sm text-[#68756d]">Manage plans you host, joined, or requested.</p></div>
               <button aria-label="Close my quests" className="text-2xl text-[#68756d]" onClick={() => setShowMyQuests(false)}>×</button>
             </div>
             {myActivitiesLoading && <div className="mt-5"><LoadingState label="Loading your activities" /></div>}

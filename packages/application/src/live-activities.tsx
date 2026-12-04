@@ -834,7 +834,7 @@ function Activities({
               />
             ) : (
               <Section>
-                <ui.Heading>{tab}</ui.Heading>
+                <ui.Heading>{tab === "My Activities" ? "Quests" : tab}</ui.Heading>
                 <Field
                   label="Search activity titles"
                   value={search}
@@ -855,7 +855,7 @@ function Activities({
                   }}
                 />
                 <ui.Choices
-                  label="My activities"
+                  label="Quests"
                   current={group}
                   values={[
                     "All",

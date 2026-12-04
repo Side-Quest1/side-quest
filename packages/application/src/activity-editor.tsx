@@ -254,7 +254,7 @@ export function ActivityEditor({
         <Section>
           {fields([
             ["capacity", "Capacity including host"],
-            ["minimumAge", "Minimum age (16?100)"],
+            ["minimumAge", "Minimum age on the event date (16–100)"],
             ["requirements", "Participation requirements"],
           ])}
           {d.type === "team-sport" && fields([["team", "Players per team"]])}

@@ -28,7 +28,7 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
       values('Cricket','Evening game','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'instant',21) returning id`)).rows[0].id;
     await login(ids[1]);
     assert.equal((await db.query('select public.my_birth_date() as dob')).rows[0].dob, null);
-    await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '21 years' + interval '1 day')::date)");
+    await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '21 years' + interval '7 days')::date)");
     assert.equal((await db.query('select id from public.activities where id=$1',[q])).rows.length, 0);
     await assert.rejects(() => db.query("select public.change_participation($1,'join')",[q]), /21|unavailable/i);
     await login(ids[2]);
@@ -36,7 +36,13 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
     await db.query("select public.change_participation($1,'join')",[q]);
     await db.query("insert into public.activity_messages(activity_id,body) values($1,'Ready for the game')",[q]);
     await assert.rejects(() => db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '20 years')::date)"), /active quests/);
+    // Exactly 21 on the event date, while still 20 today.
+    await login(ids[1]);
+    await db.exec("select public.save_birth_date((((now() + interval '1 day') at time zone 'Asia/Kolkata')::date - interval '21 years')::date)");
+    assert.equal((await db.query('select public.my_age_status() as age')).rows[0].age, 20);
+    await db.query("select public.change_participation($1,'join')",[q]);
     await db.exec('reset role');
+    await assert.rejects(() => db.query("update public.activities set starts_at=starts_at-interval '1 day' where id=$1",[q]), /existing participant/);
     await assert.rejects(() => db.query('update public.activities set minimum_age=22 where id=$1',[q]), /existing participant/);
     await assert.rejects(() => db.query('update public.activities set minimum_age=15 where id=$1',[q]), /check constraint/);
     await db.exec("set role authenticated; set time zone 'Etc/GMT+12'");
