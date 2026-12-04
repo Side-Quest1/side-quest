@@ -9,7 +9,7 @@ import {
 } from "react";
 import {
   ScrollView,
-  FlatList,Animated,AccessibilityInfo,
+  Animated,AccessibilityInfo,
   View,
   KeyboardAvoidingView,
   Platform,
@@ -44,13 +44,6 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     if(!permission.granted)throw Error("Location permission was declined. Enter your area manually.");
     const {coords}=await location.getCurrentPositionAsync({accuracy:location.Accuracy.Low});
     return {latitude:coords.latitude.toFixed(2),longitude:coords.longitude.toFixed(2)};
-  },
-  FeedList:function FeedList({header,ids,render,footer}){
-    const viewport=useContext(Viewport);
-    return <FlatList style={{flex:1}} data={ids} keyExtractor={id=>id} initialNumToRender={4} windowSize={5}
-      renderItem={({item})=><View style={{paddingVertical:16}}>{render(item)}</View>}
-      ListHeaderComponent={<View>{header}</View>} ListFooterComponent={<View>{footer}</View>}
-      onScroll={()=>viewport?.forEach(check=>check())} scrollEventThrottle={180} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20}}/>;
   },
   storage: AsyncStorage,
   GroupBody: ({ open, children }) => <View style={{ display: open ? "flex" : "none" }}>{children}</View>,
@@ -242,10 +235,10 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       },
     });
     return <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
-      <View style={{ height: snap === 2 ? 96 : snap === 1 ? Math.max(220, height * .37) : Math.max(300, height * .57) }}>
+      {snap !== 2 && <View style={{ height: snap === 1 ? Math.max(220, height * .37) : Math.max(300, height * .57) }}>
         {map}
-      </View>
-      <View style={{ marginTop: -22, paddingHorizontal: 16, paddingBottom: 24, borderRadius: 22,
+      </View>}
+      <View style={{ marginTop: snap === 2 ? 0 : -22, paddingHorizontal: 16, paddingBottom: 24, borderRadius: 22,
         backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }}>
         <Pressable {...swipe.panHandlers} accessibilityRole="button"
           accessibilityLabel={snap < 2 ? "Expand discovery sheet" : "Collapse discovery sheet"}
@@ -317,57 +310,6 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         {children}
       </View>
     </View>;
-  },
-  AreaMap: ({ item }) => {
-    const lat =
-        (Math.max(-85, Math.min(85, Number(item.latitude))) * Math.PI) / 180,
-      lon = Number(item.longitude);
-    const x = ((lon + 180) / 360) * 4096,
-      y = ((1 - Math.asinh(Math.tan(lat)) / Math.PI) / 2) * 4096;
-    return (
-      <View style={{ alignItems: "center", gap: 4 }}>
-        <View accessibilityLabel={"Approximate area of " + item.title} style={{ width: 256, height: 256, position: "relative", overflow: "hidden", backgroundColor: "#E8EBDD" }}>
-          <ExpoImage
-            source={{
-              uri:
-                "https://tile.openstreetmap.org/12/" +
-                (Math.floor(x) % 4096) +
-                "/" +
-                Math.floor(y) +
-                ".png",
-              headers: { "User-Agent": "SideQuest activity discovery" },
-            }}
-            contentFit="cover"
-            style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-          />
-          <View
-            style={{
-              position: "absolute",
-              left: Math.max(0, (x % 1) * 256 - 6),
-              top: Math.max(0, (y % 1) * 256 - 6),
-              width: 14,
-              height: 14,
-              backgroundColor: "#172B25",
-              borderColor: "#C8F169",
-              borderWidth: 3,
-              borderRadius: 7,
-            }}
-          />
-        </View>
-        <Button
-          onPress={() =>
-            void Linking.openURL(
-              "https://www.openstreetmap.org/?mlat=" +
-                item.latitude +
-                "&mlon=" +
-                lon,
-            )
-          }
-        >
-          © OpenStreetMap contributors
-        </Button>
-      </View>
-    );
   },
   Links: function Links({ item }) {
     const [code, setCode] = useState<boolean[][]>();
@@ -571,8 +513,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       onChangeText={change}
     /></View>
   ),
-  Action: ({ label, press, disabled, expanded }) => (
-    <Button onPress={press} disabled={disabled} accessibilityState={{ disabled, expanded }}>
+  Action: ({ label, press, disabled, expanded, tone }) => (
+    <Button variant={tone === "quiet" ? "outline" : "primary"} onPress={press} disabled={disabled} accessibilityState={{ disabled, expanded }}>
       {label}
     </Button>
   ),

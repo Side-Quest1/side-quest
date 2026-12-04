@@ -34,7 +34,6 @@ export type Controls = {
   GroupBody: ComponentType<{ open: boolean; children: ReactNode }>;
   CalendarDays: ComponentType<{ days: (number | null)[]; selected: number; choose: (day: number) => void }>;
   areaLocation:()=>Promise<{latitude:string;longitude:string}>;
-  FeedList: ComponentType<{header:ReactNode;ids:string[];render:(id:string)=>ReactNode;footer:ReactNode}>;
   Cover: ComponentType<{
     title: string;
     kicker: string;
@@ -52,7 +51,6 @@ export type Controls = {
     current: string;
     choose: (v: string) => void;
   }>;
-  AreaMap: ComponentType<{ item: LiveActivity }>;
   transitionToDetail?: (navigate: () => void) => void;
   DetailMap: ComponentType<{ children: ReactNode }>;
   ChatStage: ComponentType<{ image?: string; children: ReactNode }>;
@@ -91,6 +89,7 @@ export type Controls = {
     press: () => void;
     disabled?: boolean;
     expanded?: boolean;
+    tone?: "quiet";
   }>;
 };
 

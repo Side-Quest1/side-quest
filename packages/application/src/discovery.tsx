@@ -267,7 +267,6 @@ export function Discovery({
   }
   const header = (
     <Section>
-      <Heading>Explore nearby</Heading>
       {feed.rows.length>0 && <Choices label="Explore this selection" current={current} values={Object.keys(options).filter(k=>options[k].length>0)} choose={setCollection}/>}
       <Field
         label="Search activities or areas"
@@ -280,14 +279,9 @@ export function Discovery({
         values={["All", ...QUEST_CATEGORIES.map((c) => c.id)]}
         choose={(s) => filter("category", s === "All" ? "" : s)}
       />
-      <Choices
-        label="Discovery view"
-        current={["Map", "Nearby", "Feed"][snap]}
-        values={["Map", "Nearby", "Feed"]}
-        choose={(value) => changeSnap(["Map", "Nearby", "Feed"].indexOf(value))}
-      />
       <Action
         label={feed.advanced ? "Hide filters" : "More filters"}
+        tone="quiet"
         press={() => feed.setAdvanced(!feed.advanced)}
       />
       {feed.advanced && (
@@ -364,7 +358,7 @@ export function Discovery({
           <Action label="Reset filters" press={feed.reset} />
         </Section>
       )}
-      <Action label="Refresh activities" press={feed.reload} />
+      <Action label="Refresh activities" tone="quiet" press={feed.reload} />
       {feed.error ? (
         <Label>{feed.error}</Label>
       ) : feed.loading ? (
@@ -381,9 +375,15 @@ export function Discovery({
   return <ui.DiscoverStage snap={snap} changeSnap={changeSnap} map={
     <ui.PhotoMap pins={mapped} selected={selected?.id} choose={id => { setPin(id); setPhoto(id); }} title="Approximate quest areas" />
   }>
-    {header}
-    {snap !== 2 && mapped.length > 1 && <Choices label="Map locations"
-      current={selected?.id ?? ""} values={mapped.map(item => item.id)} labels={mapped.map(item => item.title)} choose={setPin} />}
+    <Section>
+      <Heading>Explore nearby</Heading>
+      <Choices
+        label="Discovery view"
+        current={["Map", "Nearby", "Feed"][snap]}
+        values={["Map", "Nearby", "Feed"]}
+        choose={(value) => changeSnap(["Map", "Nearby", "Feed"].indexOf(value))}
+      />
+    </Section>
     {active && (snap === 0 ? <Section>
       <Heading>{active.title}</Heading>
       <ui.Location>{active.area}</ui.Location>
@@ -395,10 +395,13 @@ export function Discovery({
       {card(active)}
       {snap === 2 && <Section>
         <Label>{activeIndex + 1} of {rows.length}</Label>
-        <Action label="Previous photo" disabled={activeIndex === 0} press={() => stepPhoto(-1)} />
-        <Action label="Next photo" disabled={activeIndex >= rows.length - 1} press={() => stepPhoto(1)} />
+        <Action label="Previous photo" tone="quiet" disabled={activeIndex === 0} press={() => stepPhoto(-1)} />
+        <Action label="Next photo" tone="quiet" disabled={activeIndex >= rows.length - 1} press={() => stepPhoto(1)} />
       </Section>}
     </ui.SwipePane>)}
-    {feed.next && <Action label="Load more activities" disabled={feed.loading} press={feed.more} />}
+    {snap !== 2 && mapped.length > 1 && <Choices label="Map locations"
+      current={selected?.id ?? ""} values={mapped.map(item => item.id)} labels={mapped.map(item => item.title)} choose={setPin} />}
+    {header}
+    {feed.next && <Action label="Load more activities" tone="quiet" disabled={feed.loading} press={feed.more} />}
   </ui.DiscoverStage>;
 }

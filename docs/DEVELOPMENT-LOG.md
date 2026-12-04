@@ -698,3 +698,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:31:20 +0530 — Refresh the grouped Profile photo cover
 
 - Gave Profile a shorter photo header with the current city and preserved editable details, saved activities, safety, appearance and account groups.
+
+## 2026-12-04 21:33:19 +0530 — Prioritize photos in the mobile sheet and desktop feed
+
+- Moved expanded-feed photos ahead of search controls, quieted supporting actions and extended the desktop rail to connected destinations. Removed the superseded map control and added sheet and swipe coverage to the browser fixture.

@@ -1,4 +1,4 @@
-html[data-theme="dark"] {
+html[data-theme="dark"]:has(.sq-shell) {
   --background:#0b1511;
   --surface:#12211a;
   --surface-elevated:#1b2c23;
@@ -18,7 +18,7 @@ html[data-theme="dark"] {
   gap:8px;
   padding:clamp(20px,4vw,32px);
   color:var(--sq-photo-text);
-  background:linear-gradient(to bottom,transparent,var(--sq-photo-scrim) 16%);
+  background:linear-gradient(to bottom,transparent,var(--sq-photo-scrim) 16px);
 }
 .sq-photo-copy > span { color:#c8f169; }
 .sq-photo-copy > h1 { font-size:clamp(1.9rem,3.6vw,3.2rem); line-height:1.04; }
@@ -63,17 +63,23 @@ html[data-theme="dark"] {
 .sq-sheet-handle { width:100%; height:44px; display:grid; place-items:center; touch-action:none; }
 .sq-sheet-handle span { display:block; width:40px; height:4px; border-radius:4px; background:var(--text-muted); }
 .sq-discover[data-snap="1"] .sq-discover-map { height:clamp(235px,39dvh,460px); }
-.sq-discover[data-snap="2"] .sq-discover-map { height:112px; }
+@media (max-width:1023px) {
+  .sq-discover[data-snap="2"] .sq-discover-map { display:none; }
+  .sq-discover[data-snap="2"] .sq-discover-sheet { margin-top:12px; }
+  .sq-discover[data-snap="2"] .sq-sheet-handle { height:44px; }
+}
 .sq-discover[data-snap="2"] .sq-map-status { display:none; }
 .sq-swipe { touch-action:pan-y; min-width:0; }
 .sq-photo-feed { min-height:clamp(340px,56dvh,620px); border-radius:16px; }
 .sq-discover .sq-choices > div { display:flex; flex-wrap:nowrap; overflow:auto; padding:4px; scrollbar-width:thin; }
 .sq-discover .sq-choices button { flex:none; }
+.sq-discover-sheet > .sq-activity:first-of-type { display:grid; gap:8px; }
+.sq-discover-sheet > .sq-activity:first-of-type .sq-choices { margin:0; }
 @media (min-width:1024px) {
-  .sq-shell:has(.sq-discover) { padding:0 24px 0 164px; }
-  .sq-shell:has(.sq-discover) .sq-mast { position:fixed; left:20px; top:12px; z-index:21; border:0; }
-  .sq-shell:has(.sq-discover) .sq-nav { top:84px; left:16px; bottom:auto; display:grid; width:132px; transform:none; box-shadow:none; }
-  .sq-shell:has(.sq-discover) .sq-nav button { text-align:left; padding-inline:14px; }
+  .sq-shell:has(.sq-nav) { padding:0 24px 36px 184px; max-width:none; }
+  .sq-shell:has(.sq-nav) .sq-mast { position:fixed; left:20px; top:12px; z-index:21; border:0; }
+  .sq-shell:has(.sq-nav) .sq-nav { top:84px; left:16px; bottom:auto; display:grid; width:132px; transform:none; box-shadow:none; }
+  .sq-shell:has(.sq-nav) .sq-nav button { text-align:left; padding-inline:14px; }
   .sq-discover { display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1fr); gap:20px; padding:20px 0; align-items:start; }
   .sq-discover .sq-discover-map { grid-column:2; grid-row:1; position:sticky; top:20px; height:calc(100dvh - 40px); margin:0; }
   .sq-discover-map .sq-photo-map { border-radius:22px; }

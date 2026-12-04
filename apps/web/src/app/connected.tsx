@@ -15,7 +15,6 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     navigator.geolocation.getCurrentPosition(p=>resolve({latitude:p.coords.latitude.toFixed(2),longitude:p.coords.longitude.toFixed(2)}),
       ()=>reject(Error("Location is unavailable. You can enter your area manually.")),{enableHighAccuracy:false,maximumAge:300000,timeout:12000});
   }),
-  FeedList:({header,ids,render,footer})=><div className="sq-section">{header}<div className="sq-stories">{ids.map(id=><article key={id}>{render(id)}</article>)}</div>{footer}</div>,
   storage: {
     getItem: async (k) => localStorage.getItem(k),
     setItem: async (k, v) => localStorage.setItem(k, v),
@@ -162,25 +161,6 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         }
       }}>{children}</div>;
   },
-  AreaMap: ({ item }) => {
-    const lat = Number(item.latitude),
-      lon = Number(item.longitude);
-    return (
-      <iframe
-        loading="lazy"
-        title={"Approximate area for " + item.title}
-        className="sq-map"
-        src={
-          "https://www.openstreetmap.org/export/embed.html?bbox=" +
-          [lon - 0.035, lat - 0.02, lon + 0.035, lat + 0.02].join(",") +
-          "&layer=mapnik&marker=" +
-          lat +
-          "," +
-          lon
-        }
-      />
-    );
-  },
   Links: function Links({ item }) {
     const [code, setCode] = useState<boolean[][]>();
     const link = "/activity/" + item.id;
@@ -309,8 +289,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       />
     </label>
   ),
-  Action: ({ label, press, disabled, expanded }) => (
-    <Button onClick={press} disabled={disabled} aria-expanded={expanded}>
+  Action: ({ label, press, disabled, expanded, tone }) => (
+    <Button variant={tone === "quiet" ? "outline" : "primary"} onClick={press} disabled={disabled} aria-expanded={expanded}>
       {label}
     </Button>
   ),

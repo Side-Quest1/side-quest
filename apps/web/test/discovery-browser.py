@@ -95,24 +95,38 @@ with sync_playwright() as p:
     page.get_by_label("Email",exact=True).fill("fixture@example.test")
     page.get_by_label("Password",exact=True).fill("local-fixture")
     page.get_by_role("button",name="Sign in",exact=True).click()
-    expect(page.get_by_text("Park walk 1",exact=True)).to_be_visible()
+    expect(page.get_by_role("heading",name="Park walk 1",exact=True)).to_be_visible()
     widths("discover")
     page.get_by_label("Search activities or areas").fill("walk")
     page.get_by_role("button",name="adventure",exact=True).click()
     page.get_by_role("button",name="More filters").click()
     page.get_by_label("Maximum budget (INR)").fill("50")
     page.get_by_role("button",name="Load more activities").click()
-    expect(page.get_by_text("Park walk 14",exact=True)).to_be_visible()
+    expect(page.get_by_role("group",name="Map locations").get_by_role("button",name="Park walk 14",exact=True)).to_be_visible()
     page.get_by_role("button",name="Refresh activities").click()
     page.wait_for_timeout(650)
-    expect(page.get_by_text("Park walk 14",exact=True)).to_be_visible()
+    expect(page.get_by_role("group",name="Map locations").get_by_role("button",name="Park walk 14",exact=True)).to_be_visible()
     assert requests[-1]["options"]["budget"]=="50" and requests[-1]["options"]["category"]=="adventure" and requests[-1]["options"]["search"]=="walk"
     page.reload()
-    expect(page.get_by_text("Park walk 14",exact=True)).to_be_visible(timeout=15000)
+    expect(page.get_by_role("group",name="Map locations").get_by_role("button",name="Park walk 14",exact=True)).to_be_visible(timeout=15000)
     expect(page.get_by_label("Search activities or areas")).to_have_value("walk")
     assert requests[-1]["options"]["category"]=="adventure" and requests[-1]["options"]["budget"]=="50"
+    expect(page.get_by_role("region",name="Approximate quest areas")).to_be_attached()
+    page.get_by_role("button",name="Nearby",exact=True).click()
+    expect(page.get_by_role("button",name="Nearby",exact=True)).to_have_attribute("aria-pressed","true")
+    page.get_by_role("button",name="Feed",exact=True).click()
+    page.get_by_role("button",name="Next photo",exact=True).click()
+    expect(page.get_by_role("heading",name="Park walk 2",exact=True)).to_be_visible()
+    page.locator(".sq-swipe").evaluate("""element => {
+      const start = new Touch({identifier:1,target:element,clientX:230,clientY:160});
+      const end = new Touch({identifier:1,target:element,clientX:100,clientY:161});
+      element.dispatchEvent(new TouchEvent('touchstart',{touches:[start],bubbles:true}));
+      element.dispatchEvent(new TouchEvent('touchend',{changedTouches:[end],bubbles:true}));
+    }""")
+    expect(page.get_by_role("heading",name="Park walk 3",exact=True)).to_be_visible()
+    page.get_by_role("button",name="Previous photo",exact=True).click()
+    expect(page.get_by_role("heading",name="Park walk 2",exact=True)).to_be_visible()
     page.get_by_role("button",name="Map",exact=True).click()
-    expect(page.get_by_title("Approximate area for Park walk 1")).to_be_attached()
     page.get_by_role("button",name="View activity",exact=True).first.click()
     page.get_by_role("button",name="Request to join",exact=True).click()
     expect(page.get_by_role("button",name="Cancel request",exact=True)).to_be_visible()
