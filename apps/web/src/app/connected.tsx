@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { connect } from "@sidequest/adapters";
 import { LiveActivities } from "@sidequest/application/activities";
 import { Button, Input } from "@sidequest/ui/web";
+import { immersive } from "@sidequest/ui";
 import trail from "../../../../packages/ui/assets/trail.jpg";
 import { activityCode } from "@sidequest/application/share";
 
@@ -49,21 +50,34 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
   GroupBody: ({ open, children }) => <div className="sq-profile-body" hidden={!open}>{children}</div>,
   CalendarDays: ({ days, selected, choose }) => <div className="sq-calendar" aria-label="Choose birth day">{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => <span key={day}>{day}</span>)}{days.map((day, i) => day === null ? <span key={i} /> : <button type="button" key={i} aria-pressed={day === selected} aria-label={`Day ${day}`} onClick={() => choose(day)}>{day}</button>)}</div>,
   Location: ({ children }) => <p className="sq-location"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="4" r="2"/><path d="M4 10V6a2 2 0 0 1 2-2h4"/></svg>{children}</p>,
-  Cover: ({ title, kicker, subtitle, image }) => (
-    <header
-      className="sq-cover"
-      style={{
-        backgroundImage:
-          "linear-gradient(0deg,rgba(12,29,23,.85),rgba(12,29,23,.08) 95%),url(" +
-          JSON.stringify(image ?? trail.src) +
-          "),url(" + JSON.stringify(trail.src) + ")",
-      }}
-    >
-      <span>{kicker}</span>
-      <h1>{title}</h1>
-      <p>{subtitle}</p>
-    </header>
-  ),
+  Cover: function Photo({ title, kicker, subtitle, image, variant, priority, sharedId, children }) {
+    const [failed, setFailed] = useState<string>();
+    const src = image ?? trail.src;
+    const variants = image?.startsWith("https://images.unsplash.com/") ? [480, 768, 1100].map(width => {
+      const url = new URL(image);
+      url.searchParams.set("w", String(width));
+      url.searchParams.set("q", "72");
+      return `${url} ${width}w`;
+    }).join(", ") : undefined;
+    return (
+      <header className={`sq-cover sq-photo sq-photo-${variant ?? "standard"}`}>
+        <div className="sq-photo-poster" style={{ backgroundImage: `url(${trail.src})` }} />
+        {/* Responsive variants come from the existing photo provider. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="sq-photo-media" src={failed === src ? trail.src : src}
+          srcSet={failed === src ? undefined : variants} sizes="(max-width: 640px) 100vw, 580px" alt=""
+          loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async"
+          style={sharedId ? { viewTransitionName: `quest-${sharedId}` } : undefined}
+          onError={() => setFailed(src)} />
+        <div className="sq-photo-copy">
+          <span>{kicker}</span>
+          <h1>{title}</h1>
+          <p>{subtitle}</p>
+          {children}
+        </div>
+      </header>
+    );
+  },
   Choices: ({ label, current, values, labels, choose }) => (
     <fieldset className="sq-choices">
       <legend>{label}</legend>
@@ -154,7 +168,18 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     );
   },
   Screen: ({ children, footer, contentKey, back }) => (
-    <div className="sq-shell">
+    <div className="sq-shell" style={{
+      "--sq-photo-background": immersive.photoBackground,
+      "--sq-photo-text": immersive.photoText,
+      "--sq-photo-scrim": immersive.photoScrim,
+      "--sq-glass-dark": immersive.glassDark,
+      "--sq-glass-light": immersive.glassLight,
+      "--sq-elevation": immersive.elevation,
+      "--sq-blur": `${immersive.blur}px`,
+      "--sq-fast": `${immersive.fast}ms`,
+      "--sq-enter": `${immersive.enter}ms`,
+      "--sq-ease": immersive.ease,
+    } as CSSProperties}>
       <header className="sq-mast">
         <span aria-hidden="true">↗</span>
         <strong>SideQuest</strong>

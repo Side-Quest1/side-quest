@@ -85,3 +85,20 @@ export const themes = {
 } as const;
 
 export type Theme = (typeof themes)[keyof typeof themes];
+
+/** Shared presentation values for connected photo and map surfaces. */
+export const immersive = {
+  photoText: colors.ivory,
+  photoBackground: colors.forest,
+  photoScrim: "rgba(7, 20, 15, 0.84)",
+  glassDark: "rgba(14, 26, 21, 0.92)",
+  glassLight: "rgba(246, 245, 239, 0.94)",
+  mapDark: "#13231c",
+  mapLight: "#dfe7da",
+  elevation: "0 16px 48px rgba(7, 20, 15, 0.24)",
+  blur: 14,
+  fast: 140,
+  enter: 240,
+  ease: "cubic-bezier(.22,.7,.22,1)",
+  touchTarget: 44,
+} as const;

@@ -666,3 +666,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:15:27 +0530 — Reproducible local recovery test
 
 - Added the local Mailpit browser test with a loopback inbox and recovery URL guard. Added the command to the release verification report.
+
+## 2026-12-04 21:25:09 +0530 — Build shared cinematic photo primitives
+
+- Captured the connected baseline at 390, 768 and 1280px. Added shared photo, glass, motion and target-size tokens with responsive web photos and native fallbacks. Visual pass credits unslop by Damir Sokolovsky (CC BY 4.0).

@@ -28,7 +28,7 @@ import {MobileSession} from "./session";
 import { StatusBar } from "expo-status-bar";
 import { LiveActivities } from "@sidequest/application/activities";
 import { Button, Input, Text, useTheme } from "@sidequest/ui/native";
-import { themes } from "@sidequest/ui";
+import { immersive, themes } from "@sidequest/ui";
 import { DeviceAlerts, disconnectDevice } from "./device-alerts";
 import { activityCode } from "@sidequest/application/share";
 import { Image as ExpoImage } from "expo-image";
@@ -120,10 +120,12 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       <Text style={{ flex: 1, color: theme.textSecondary, fontSize: 14, lineHeight: 20 }}>{children}</Text>
     </View>;
   },
-  Cover: ({ title, kicker, subtitle, image }) => (
-    <View style={{ minHeight: 260, justifyContent: "flex-end", backgroundColor: "#172B25", borderRadius: 16, overflow: "hidden" }}>
-      <ExpoImage source={image ? { uri: image } : require("../../packages/ui/assets/trail.jpg")} contentFit="cover" style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} />
-      <View style={{ padding: 20, gap: 12, backgroundColor: "rgba(10,24,18,.74)" }}>
+  Cover: function Photo({ title, kicker, subtitle, image, variant, children }) {
+    const [failed, setFailed] = useState<string>();
+    return (
+    <View style={{ minHeight: variant === "feed" ? 360 : variant === "detail" ? 370 : variant === "compact" ? 180 : 260, justifyContent: "flex-end", backgroundColor: immersive.photoBackground, borderRadius: 16, overflow: "hidden" }}>
+      <ExpoImage source={image && image !== failed ? { uri: image } : require("../../packages/ui/assets/trail.jpg")} placeholder={require("../../packages/ui/assets/trail.jpg")} contentFit="cover" cachePolicy="memory-disk" onError={() => setFailed(image)} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }} />
+      <View style={{ padding: 20, gap: 12, backgroundColor: immersive.photoScrim }}>
         <Text
           style={{
             color: "#C8F169",
@@ -145,10 +147,12 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         >
           {title}
         </Text>
-        <Text style={{ color: "white" }}>{subtitle}</Text>
+        <Text style={{ color: immersive.photoText }}>{subtitle}</Text>
+        {children}
       </View>
     </View>
-  ),
+    );
+  },
   Choices: function Choices({ label, values, labels, current, choose }) {
     const { theme } = useTheme();
     return (

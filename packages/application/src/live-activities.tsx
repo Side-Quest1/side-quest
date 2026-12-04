@@ -39,6 +39,10 @@ export type Controls = {
     kicker: string;
     subtitle: string;
     image?: string;
+    variant?: "feed" | "detail" | "compact";
+    sharedId?: string;
+    priority?: boolean;
+    children?: ReactNode;
   }>;
   Choices: ComponentType<{
     label: string;
