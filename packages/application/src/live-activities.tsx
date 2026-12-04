@@ -1,3 +1,4 @@
+import type { MapPin } from "./map-pins";
 import {
   useEffect,
   useMemo,
@@ -52,6 +53,10 @@ export type Controls = {
     choose: (v: string) => void;
   }>;
   AreaMap: ComponentType<{ item: LiveActivity }>;
+  PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
+  DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
+  SwipePane: ComponentType<{ children: ReactNode; previous: () => void; next: () => void }>;
+
   Exposure: ComponentType<{ children: ReactNode; visible: () => void }>;
   Screen: ComponentType<{
     children: ReactNode;

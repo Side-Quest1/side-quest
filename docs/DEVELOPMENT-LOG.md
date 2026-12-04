@@ -670,3 +670,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:25:09 +0530 — Build shared cinematic photo primitives
 
 - Captured the connected baseline at 390, 768 and 1280px. Added shared photo, glass, motion and target-size tokens with responsive web photos and native fallbacks. Visual pass credits unslop by Damir Sokolovsky (CC BY 4.0).
+
+## 2026-12-04 21:28:44 +0530 — Build map-first Discover with a three-position sheet
+
+- Added Google Maps web loading and the approved Expo-compatible native map dependency. Both clients round server-returned quest coordinates again before rendering; rooms without credentials show an approximate-area preview. Added map, nearby, and feed positions and a desktop map pane. Web and mobile typechecks passed.

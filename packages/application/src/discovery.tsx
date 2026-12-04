@@ -1,3 +1,4 @@
+import { approximatePins } from "./map-pins";
 import { useEffect, useMemo, useState } from "react";
 import {
   imageForCategory,
@@ -22,7 +23,7 @@ export function useDiscovery(
 ) {
   const service = useMemo(() => new RecommendationService(db), [db]);
   const [filters, setFilters] = useState<DiscoveryFilters>({});
-  const [map, setMap] = useState(false);
+  const [map, setMap] = useState(true);
   const [advanced, setAdvanced] = useState(false);
   const [depth, setDepth] = useState(1);
   const [rows, setRows] = useState<RecommendedActivity[]>([]);
@@ -58,7 +59,7 @@ export function useDiscovery(
               ),
             ),
           );
-        setMap(state.map === true);
+        setMap(state.map !== false);
         if (Number.isInteger(state.depth))
           setDepth(Math.min(20, Math.max(1, state.depth)));
       })
@@ -189,13 +190,25 @@ export function Discovery({
   const current=options[collection]?.length?collection:"For you";
   const rows=options[current];
   const [pin, setPin] = useState("");
+  const [nearby, setNearby] = useState(false);
+  const [photo, setPhoto] = useState("");
+  const snap = feed.map ? (nearby ? 1 : 0) : 2;
+  const changeSnap = (index: number) => {
+    const next = Math.max(0, Math.min(2, index));
+    feed.setMap(next !== 2);
+    setNearby(next === 1);
+  };
   const [range, setRange] = useState({ from: "", until: "" }),
     [rangeError, setRangeError] = useState("");
-  const mapped = rows.filter(
-    (a) => a.latitude !== null && a.longitude !== null,
-  );
-  const selected = mapped.find((a) => a.id === pin) ?? mapped[0];
-  function card(a: RecommendedActivity, feature: boolean) {
+  const mapped = useMemo(() => approximatePins(rows), [rows]);
+  const selected = mapped.find(a => a.id === pin) ?? mapped[0];
+  const active = rows.find(a => a.id === (snap === 2 ? photo : selected?.id)) ?? rows[0];
+  const activeIndex = active ? rows.indexOf(active) : 0;
+  const stepPhoto = (delta: number) => {
+    const next = rows[activeIndex + delta];
+    if (next) setPhoto(next.id);
+  };
+  function card(a: RecommendedActivity) {
     return (
       <ui.Exposure
         key={a.id}
@@ -206,6 +219,9 @@ export function Discovery({
         <Section>
           <Cover
             title={a.title}
+            variant="feed"
+            priority
+            sharedId={a.id}
             kicker={a.category}
             subtitle={a.area + " · " + a.available_spots + " spots · " + (a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr)}
             image={imageForCategory(a.category)}
@@ -243,10 +259,8 @@ export function Discovery({
   }
   const header = (
     <Section>
-      <Heading>Find your next local plan</Heading>
-      <Label>Explore activities, meet a small group, and make time for something you enjoy</Label>
+      <Heading>Explore nearby</Heading>
       {feed.rows.length>0 && <Choices label="Explore this selection" current={current} values={Object.keys(options).filter(k=>options[k].length>0)} choose={setCollection}/>}
-      {!feed.map && rows.length>0 && <Section><Heading>{current}</Heading>{card(rows[0],true)}</Section>}
       <Field
         label="Search activities or areas"
         value={filters.search ?? ""}
@@ -260,9 +274,9 @@ export function Discovery({
       />
       <Choices
         label="Discovery view"
-        current={feed.map ? "Map" : "Feed"}
-        values={["Feed", "Map"]}
-        choose={(s) => feed.setMap(s === "Map")}
+        current={["Map", "Nearby", "Feed"][snap]}
+        values={["Map", "Nearby", "Feed"]}
+        choose={(value) => changeSnap(["Map", "Nearby", "Feed"].indexOf(value))}
       />
       <Action
         label={feed.advanced ? "Hide filters" : "More filters"}
@@ -354,32 +368,29 @@ export function Discovery({
           <Action label="Reset discovery filters" press={feed.reset} />
         </Section>
       ) : null}
-      {feed.map ? (
-        selected ? (
-          <Section>
-            <ui.AreaMap item={selected} />
-            <Choices
-              label="Map locations"
-              current={selected.id}
-              values={mapped.map((a) => a.id)}
-              labels={mapped.map((a) => a.title)}
-              choose={setPin}
-            />
-            {card(selected, false)}
-          </Section>
-        ) : (
-          <Label>No mapped locations on this page.</Label>
-        )
-      ) : rows.length>1 ? <Heading>More to explore</Heading> : null}
     </Section>
   );
-  const remaining=new Map((feed.map?[]:rows.slice(1)).map(a=>[a.id,a]));
-  return <ui.FeedList header={header} ids={Array.from(remaining.keys())} render={id=>card(remaining.get(id)!,false)} footer={
-      feed.next && (
-        <Action
-          label="Load more activities"
-          disabled={feed.loading}
-          press={feed.more}
-        />
-      )} />;
+  return <ui.DiscoverStage snap={snap} changeSnap={changeSnap} map={
+    <ui.PhotoMap pins={mapped} selected={selected?.id} choose={id => { setPin(id); setPhoto(id); }} title="Approximate quest areas" />
+  }>
+    {header}
+    {snap !== 2 && mapped.length > 1 && <Choices label="Map locations"
+      current={selected?.id ?? ""} values={mapped.map(item => item.id)} labels={mapped.map(item => item.title)} choose={setPin} />}
+    {active && (snap === 0 ? <Section>
+      <Heading>{active.title}</Heading>
+      <ui.Location>{active.area}</ui.Location>
+      <Action label="View activity" press={() => {
+        open(active.id);
+        void feed.service.record(active.id, "detail").catch(() => {});
+      }} />
+    </Section> : <ui.SwipePane previous={() => stepPhoto(-1)} next={() => stepPhoto(1)}>
+      {card(active)}
+      {snap === 2 && <Section>
+        <Label>{activeIndex + 1} of {rows.length}</Label>
+        <Action label="Previous photo" disabled={activeIndex === 0} press={() => stepPhoto(-1)} />
+        <Action label="Next photo" disabled={activeIndex >= rows.length - 1} press={() => stepPhoto(1)} />
+      </Section>}
+    </ui.SwipePane>)}
+    {feed.next && <Action label="Load more activities" disabled={feed.loading} press={feed.more} />}
+  </ui.DiscoverStage>;
 }

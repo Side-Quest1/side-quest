@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } 
 import { connect } from "@sidequest/adapters";
 import { LiveActivities } from "@sidequest/application/activities";
 import { Button, Input } from "@sidequest/ui/web";
+import { PhotoMap } from "./photo-map";
 import { immersive } from "@sidequest/ui";
 import trail from "../../../../packages/ui/assets/trail.jpg";
 import { activityCode } from "@sidequest/application/share";
@@ -95,6 +96,33 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </div>
     </fieldset>
   ),
+  PhotoMap,
+  DiscoverStage: function DiscoverStage({ map, children, snap, changeSnap }) {
+    const start = useRef(0);
+    return <div className="sq-discover sq-immersive" data-snap={snap}>
+      <div className="sq-discover-map">{map}</div>
+      <section className="sq-discover-sheet" aria-label="Discover quests">
+        <button className="sq-sheet-handle" type="button" aria-label={snap < 2 ? "Expand discovery sheet" : "Collapse discovery sheet"}
+          onClick={() => changeSnap(snap === 2 ? 0 : snap + 1)}
+          onTouchStart={event => { start.current = event.touches[0].clientY; }}
+          onTouchEnd={event => {
+            const delta = event.changedTouches[0].clientY - start.current;
+            if (Math.abs(delta) > 32) { event.preventDefault(); changeSnap(snap + (delta < 0 ? 1 : -1)); }
+          }}><span /></button>
+        {children}
+      </section>
+    </div>;
+  },
+  SwipePane: function SwipePane({ children, previous, next }) {
+    const start = useRef({ x: 0, y: 0 });
+    return <div className="sq-swipe"
+      onTouchStart={event => { const touch = event.touches[0]; start.current = { x: touch.clientX, y: touch.clientY }; }}
+      onTouchEnd={event => { const touch = event.changedTouches[0]; const x = touch.clientX - start.current.x;
+        if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(touch.clientY - start.current.y)) {
+          if (x < 0) next(); else previous();
+        }
+      }}>{children}</div>;
+  },
   AreaMap: ({ item }) => {
     const lat = Number(item.latitude),
       lon = Number(item.longitude);

@@ -14,6 +14,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  PanResponder,
   Linking,
   AppState,
   BackHandler,
@@ -31,6 +32,8 @@ import { Button, Input, Text, useTheme } from "@sidequest/ui/native";
 import { immersive, themes } from "@sidequest/ui";
 import { DeviceAlerts, disconnectDevice } from "./device-alerts";
 import { activityCode } from "@sidequest/application/share";
+import Constants from "expo-constants";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Image as ExpoImage } from "expo-image";
 
 const Viewport = createContext<Set<() => void> | null>(null);
@@ -191,6 +194,78 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         </View>
       </View>
     );
+  },
+  PhotoMap: function PhotoMap({ pins, selected, choose, title }) {
+    const { theme } = useTheme();
+    const camera = useRef<MapView>(null);
+    const first = pins[0];
+    const configured = Platform.OS === "android" ? Constants.expoConfig?.extra?.googleMaps?.android :
+      Constants.expoConfig?.extra?.googleMaps?.ios;
+    useEffect(() => {
+      if (!configured || !first) return;
+      if (pins.every(pin => pin.latitude === first.latitude && pin.longitude === first.longitude)) {
+        camera.current?.setCamera({ center: first, zoom: 13 });
+      } else camera.current?.fitToCoordinates(pins, { edgePadding: { top: 60, left: 45, bottom: 60, right: 45 }, animated: false });
+    }, [configured, first, pins]);
+    const [mapReady, setMapReady] = useState(false);
+    const card = (pin: (typeof pins)[number]) => <View style={{
+      width: 52, height: 52, padding: 2, borderWidth: 2, borderRadius: 15, overflow: "hidden",
+      backgroundColor: immersive.photoBackground, borderColor: pin.id === selected ? "#C8F169" : immersive.photoText,
+    }}><ExpoImage source={{ uri: pin.image }} placeholder={require("../../packages/ui/assets/trail.jpg")}
+      style={{ flex: 1, borderRadius: 10 }} contentFit="cover" /></View>;
+    if (configured) return <MapView ref={camera} provider={PROVIDER_GOOGLE}
+      style={{ flex: 1 }} accessibilityLabel={title} userInterfaceStyle={theme.background === themes.dark.background ? "dark" : "light"}
+      initialRegion={{ latitude: first?.latitude ?? 17.39, longitude: first?.longitude ?? 78.47, latitudeDelta: .11, longitudeDelta: .11 }}
+      onMapReady={() => setMapReady(true)} showsMyLocationButton={false} showsUserLocation={false}
+    >{pins.map(pin => <Marker key={pin.id} coordinate={pin} title={pin.title} zIndex={pin.id === selected ? 2 : 1}
+      onPress={() => choose(pin.id)} tracksViewChanges={!mapReady}>{card(pin)}</Marker>)}</MapView>;
+    const scale = Math.max(.035, ...pins.map(pin => Math.max(Math.abs(pin.latitude - (first?.latitude ?? 0)), Math.abs(pin.longitude - (first?.longitude ?? 0)))));
+    return <View style={{ flex: 1, backgroundColor: immersive.mapDark }}>
+      {pins.slice(0, 16).map(pin => <Pressable key={pin.id} accessibilityRole="button" accessibilityLabel={pin.title}
+        accessibilityState={{ selected: pin.id === selected }} onPress={() => choose(pin.id)}
+        style={{ position: "absolute", left: `${46 + (pin.longitude - (first?.longitude ?? 0)) * 32 / scale}%`,
+          top: `${33 - (pin.latitude - (first?.latitude ?? 0)) * 23 / scale}%`, zIndex: pin.id === selected ? 2 : 1 }}>
+        {card(pin)}
+      </Pressable>)}
+      <Text style={{ position: "absolute", left: 16, bottom: 38, color: immersive.photoText }}>
+        {pins.length ? "Approximate areas · Map preview" : "No mapped quests in this selection"}
+      </Text>
+    </View>;
+  },
+  DiscoverStage: function DiscoverStage({ map, children, snap, changeSnap }) {
+    const { theme } = useTheme();
+    const { height } = useWindowDimensions();
+    const swipe = PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 12,
+      onPanResponderRelease: (_, gesture) => {
+        if (Math.abs(gesture.dy) > 32) changeSnap(snap + (gesture.dy < 0 ? 1 : -1));
+      },
+    });
+    return <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
+      <View style={{ height: snap === 2 ? 96 : snap === 1 ? Math.max(220, height * .37) : Math.max(300, height * .57) }}>
+        {map}
+      </View>
+      <View style={{ marginTop: -22, paddingHorizontal: 16, paddingBottom: 24, borderRadius: 22,
+        backgroundColor: theme.surface, borderColor: theme.border, borderWidth: 1 }}>
+        <Pressable {...swipe.panHandlers} accessibilityRole="button"
+          accessibilityLabel={snap < 2 ? "Expand discovery sheet" : "Collapse discovery sheet"}
+          onPress={() => changeSnap(snap === 2 ? 0 : snap + 1)}
+          style={{ minHeight: immersive.touchTarget, alignItems: "center", justifyContent: "center" }}>
+          <View style={{ width: 40, height: 4, borderRadius: 4, backgroundColor: theme.textMuted }} />
+        </Pressable>
+        {children}
+      </View>
+    </ScrollView>;
+  },
+  SwipePane: function SwipePane({ children, previous, next }) {
+    const swipe = PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dx < -46) next();
+        else if (gesture.dx > 46) previous();
+      },
+    });
+    return <View {...swipe.panHandlers}>{children}</View>;
   },
   AreaMap: ({ item }) => {
     const lat =
