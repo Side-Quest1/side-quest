@@ -858,7 +858,7 @@ function Activities({
               await repo.send(chat, draft);
               setDraft("");
             })}
-            <Action label="Back" press={() => setChat("")} />
+            <Action label="Back" tone="quiet" press={() => setChat("")} />
           </ui.ChatStage>
         ) : creating ? (
           <ActivityEditor

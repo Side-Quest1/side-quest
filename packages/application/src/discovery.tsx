@@ -243,7 +243,7 @@ export function Discovery({
             <Action label={a.join_mode === "approval" ? "Request to join" : "Join"}
               disabled={busy || a.available_spots <= 0 || Date.parse(a.starts_at) <= Date.now()}
               press={() => join(a.id)} />
-            <Action label="View activity" press={() => {
+            <Action label="View activity" tone="quiet" press={() => {
               open(a.id);
               void feed.service.record(a.id, "detail").catch(() => {});
             }} />

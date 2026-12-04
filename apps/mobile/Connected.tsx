@@ -294,8 +294,8 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
           <View style={{ width: `${step / total * 100}%`, height: 6, backgroundColor: theme.primary, borderRadius: 3 }} />
         </View>
       </View>
-      {children}
       {preview}
+      {children}
     </View>;
   },
   DetailMap: ({ children }) => <View style={{ height: 250, borderRadius: 16, overflow: "hidden" }}>{children}</View>,

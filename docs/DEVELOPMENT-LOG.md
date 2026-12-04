@@ -706,3 +706,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:34:00 +0530 — Verify approximate map coordinates at the renderer boundary
 
 - Added regression tests for coordinate rounding, missing and invalid values, and resized pin imagery.
+
+## 2026-12-04 21:35:15 +0530 — Polish photo contrast and primary action hierarchy
+
+- Made expanded feed imagery use the full sheet width, promoted the live Create preview above mobile fields, quieted secondary actions, and strengthened the photo and chat fallbacks.

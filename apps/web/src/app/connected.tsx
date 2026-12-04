@@ -110,18 +110,16 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     </button>)}</div>
   </fieldset>,
   CreateStage: ({ step, total, preview, children }) => <div className="sq-create-stage">
-    <section className="sq-create-fields">
-      <div className="sq-create-progress"><label htmlFor="quest-progress">Step {step} of {total}</label>
-        <progress id="quest-progress" max={total} value={step} />
-      </div>
-      {children}
-    </section>
+    <div className="sq-create-progress"><label htmlFor="quest-progress">Step {step} of {total}</label>
+      <progress id="quest-progress" max={total} value={step} />
+    </div>
     <aside className="sq-create-preview" aria-label="Live quest preview">{preview}</aside>
+    <section className="sq-create-fields">{children}</section>
   </div>,
   DetailMap: ({ children }) => <div className="sq-detail-map">{children}</div>,
   ChatStage: ({ image, children }) => <div className="sq-chat-stage">
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className="sq-chat-backdrop" src={image ?? trail.src} alt="" onError={event => {
+    <img className="sq-chat-backdrop" style={{ backgroundImage: `url(${trail.src})` }} src={image ?? trail.src} alt="" onError={event => {
       if (!event.currentTarget.src.endsWith(trail.src)) event.currentTarget.src = trail.src;
     }} />
     <section className="sq-chat-sheet">{children}</section>

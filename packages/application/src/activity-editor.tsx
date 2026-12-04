@@ -302,6 +302,7 @@ export function ActivityEditor({
       />
       <Action
         label={step ? "Previous step" : "Close"}
+        tone="quiet"
         disabled={busy}
         press={() => (step ? setStep(step - 1) : close())}
       />
