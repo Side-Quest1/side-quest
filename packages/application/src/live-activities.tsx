@@ -693,10 +693,10 @@ function Activities({
           </Section>
         ) : !creating && !detail && tab === "Alerts" ? (
           <Section>
-            <ui.Heading>Alerts</ui.Heading>
+            <ui.Cover title="Alerts" kicker="Quest updates" variant="compact" priority
+              subtitle="Join requests, group messages, and reminders" image={imageForCategory("social", 768)} />
             {alerts.length === 0 && (
               <Section>
-                <ui.Cover title="Your next plan starts here" kicker="Alerts" subtitle="Find an activity and make room for a new group" image={imageForCategory("social")} />
                 <Label>When someone joins, requests access, or sends a message, it will appear here.</Label>
                 <Action label="Explore activities" press={() => setTab("Discover")} />
               </Section>

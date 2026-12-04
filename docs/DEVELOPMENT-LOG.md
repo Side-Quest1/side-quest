@@ -690,3 +690,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:31:01 +0530 — Make onboarding photo-led with selectable interests
 
 - Added existing activity photography to each onboarding step and responsive interest tiles with announced selection. The existing checkpoint, DOB and profile submission logic are preserved.
+
+## 2026-12-04 21:31:20 +0530 — Give Alerts a persistent photo header
+
+- Added a compact activity photo above both populated and empty alert states, retaining the date grouping, read state and navigation.
