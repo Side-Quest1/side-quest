@@ -103,6 +103,13 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       document.startViewTransition(() => flushSync(navigate));
     } else navigate();
   },
+  InterestTiles: ({ options, selected, toggle }) => <fieldset className="sq-interests">
+    <legend>What sounds good lately?</legend>
+    <div>{options.map(option => <button key={option.id} type="button" aria-pressed={selected.includes(option.id)}
+      onClick={() => toggle(option.id)} style={{ backgroundImage: `url(${JSON.stringify(option.image)}), url(${trail.src})` }}>
+      <span>{option.label}{selected.includes(option.id) && <span aria-hidden="true">✓</span>}</span>
+    </button>)}</div>
+  </fieldset>,
   CreateStage: ({ step, total, preview, children }) => <div className="sq-create-stage">
     <section className="sq-create-fields">
       <div className="sq-create-progress"><label htmlFor="quest-progress">Step {step} of {total}</label>

@@ -279,6 +279,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     });
     return <View {...swipe.panHandlers}>{children}</View>;
   },
+  InterestTiles: ({ options, selected, toggle }) => <View style={{ gap: 10 }}>
+    <Text accessibilityRole="header">What sounds good lately?</Text>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {options.map(option => <Pressable key={option.id} accessibilityRole="button"
+        accessibilityState={{ selected: selected.includes(option.id) }} onPress={() => toggle(option.id)}
+        style={{ flexBasis: "46%", flexGrow: 1, minHeight: 96, justifyContent: "flex-end", overflow: "hidden",
+          borderRadius: 12, borderWidth: 2, borderColor: selected.includes(option.id) ? "#C8F169" : "transparent", backgroundColor: immersive.photoBackground }}>
+        <ExpoImage source={{ uri: option.image }} placeholder={require("../../packages/ui/assets/trail.jpg")}
+          style={{ position: "absolute", inset: 0 }} contentFit="cover" />
+        <Text style={{ color: immersive.photoText, padding: 8, backgroundColor: immersive.photoScrim }}>{option.label}</Text>
+      </Pressable>)}
+    </View>
+  </View>,
   CreateStage: function CreateStage({ step, total, preview, children }) {
     const { theme } = useTheme();
     return <View style={{ gap: 16 }}>

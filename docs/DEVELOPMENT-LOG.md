@@ -686,3 +686,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:31:00 +0530 — Turn Create into five guided questions
 
 - Kept the five validation groups and draft storage, gave each step one prompt, and added accessible progress and a continuously updated photo preview.
+
+## 2026-12-04 21:31:01 +0530 — Make onboarding photo-led with selectable interests
+
+- Added existing activity photography to each onboarding step and responsive interest tiles with announced selection. The existing checkpoint, DOB and profile submission logic are preserved.

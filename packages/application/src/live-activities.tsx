@@ -56,6 +56,7 @@ export type Controls = {
   transitionToDetail?: (navigate: () => void) => void;
   DetailMap: ComponentType<{ children: ReactNode }>;
   ChatStage: ComponentType<{ image?: string; children: ReactNode }>;
+  InterestTiles: ComponentType<{ options: { id: string; label: string; image: string }[]; selected: string[]; toggle: (id: string) => void }>;
   CreateStage: ComponentType<{ step: number; total: number; preview: ReactNode; children: ReactNode }>;
 
   PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
@@ -222,7 +223,7 @@ function Onboarding({
   ui: Controls;
   complete: () => void;
 }) {
-  const { Section, Heading, Label, Field, Choices, Action, Cover } = ui;
+  const { Section, Heading, Label, Field, Action, Cover } = ui;
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [city, setCity] = useState("Hyderabad");
@@ -319,15 +320,9 @@ function Onboarding({
             <Heading>Your local starting point</Heading>
             <Field label="Display name" value={name} change={setName} />
             <Field label="City" value={city} change={setCity} />
-            <Choices
-              label="What sounds good lately?"
-              current=""
-              values={QUEST_CATEGORIES.map((category) => category.id)}
-              labels={QUEST_CATEGORIES.map((category) =>
-                (interests.includes(category.id) ? "✓ " : "") + category.label,
-              )}
-              choose={toggle}
-            />
+            <ui.InterestTiles selected={interests} toggle={toggle}
+              options={QUEST_CATEGORIES.map(category => ({ id: category.id, label: category.label,
+                image: imageForCategory(category.id, 300) }))} />
             <Action
               label="Use my approximate area"
               disabled={busy}
