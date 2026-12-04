@@ -1,4 +1,4 @@
-import type { MapPin } from "./map-pins";
+import { approximatePins, type MapPin } from "./map-pins";
 import {
   useEffect,
   useMemo,
@@ -53,6 +53,10 @@ export type Controls = {
     choose: (v: string) => void;
   }>;
   AreaMap: ComponentType<{ item: LiveActivity }>;
+  transitionToDetail?: (navigate: () => void) => void;
+  DetailMap: ComponentType<{ children: ReactNode }>;
+  ChatStage: ComponentType<{ image?: string; children: ReactNode }>;
+
   PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
   DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
   FeedSummary: ComponentType<{ spots: number; groupSize: number; host?: string }>;
@@ -510,7 +514,7 @@ function Activities({
   useEffect(() => {
     let active = true;
     if (!detail && tab !== "My Activities") return;
-    setItems([]);
+    setItems(previous => detail ? previous.filter(item => item.id === detail) : []);
     const query = detail
       ? repo.byId(detail).then((a) => (a ? [a] : []))
       : repo.discover({
@@ -650,8 +654,17 @@ function Activities({
     return <ui.Screen contentKey="onboarding-loading"><Label>{setupError || "Setting up your SideQuest…"}</Label>{!!setupError && <Action label="Retry setup" press={() => setSetupAttempt((value) => value + 1)} />}</ui.Screen>;
   if (onboarding)
     return <Onboarding db={db} user={user} ui={ui} complete={() => setOnboarding(false)} />;
+  function openDiscovered(id: string) {
+    const navigate = () => {
+      const preview = feed.rows.find(row => row.id === id);
+      if (preview) setItems([preview]);
+      setDetail(id);
+    };
+    if (ui.transitionToDetail) ui.transitionToDetail(navigate);
+    else navigate();
+  }
   if(tab==="Discover" && !detail && !creating && !chat && !reportId) return <ui.Screen contentKey={contentKey} virtualized footer={footer}>
-    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={setDetail} busy={busy}
+    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={openDiscovered} busy={busy}
       join={id => void act(async () => { await repo.participate(id, "join"); setDetail(id); })}
       run={work=>void act(work)}/>
   </ui.Screen>;
@@ -826,7 +839,7 @@ function Activities({
             </ProfileGroup>
           </Section>
         ) : chat ? (
-          <Section>
+          <ui.ChatStage image={imageForCategory(items.find(item => item.id === chat)?.category ?? "social")}>
             <ui.Heading>Activity chat</ui.Heading>
             <Label>{connection}</Label>
             {connection !== "Live" && (
@@ -850,7 +863,7 @@ function Activities({
               setDraft("");
             })}
             <Action label="Back" press={() => setChat("")} />
-          </Section>
+          </ui.ChatStage>
         ) : creating ? (
           <ActivityEditor
             ui={ui}
@@ -952,6 +965,9 @@ function Activities({
                   <Section key={a.id}>
                     <ui.Cover
                       title={a.title}
+                      variant={detail ? "detail" : undefined}
+                      priority={Boolean(detail)}
+                      sharedId={detail ? a.id : undefined}
                       kicker={a.category}
                       subtitle={a.area}
                       image={imageForCategory(a.category)}
@@ -977,8 +993,14 @@ function Activities({
                       <Label>Requirements · {a.requirements}</Label>
                     )}
                     {detail && a.latitude != null && a.longitude != null && (
-                      <ui.AreaMap item={a} />
+                      <ui.DetailMap><ui.PhotoMap title={`Approximate area for ${a.title}`}
+                        pins={approximatePins([a])} selected={a.id} choose={() => {}} /></ui.DetailMap>
                     )}
+                    {detail && <Section>
+                      <Heading>Participants</Heading>
+                      <Label>{Math.max(0, a.capacity - a.available_spots)} of {a.capacity} places filled</Label>
+                      {member === "accepted" && <Label>You’re going</Label>}
+                    </Section>}
                     {a.host_id === user && a.visibility === "invite-only" && (
                       <Section>
                         <Field
@@ -1013,6 +1035,7 @@ function Activities({
                       {new Date(a.starts_at).toLocaleString()} ·{" "}
                       {a.available_spots} spots · ₹{a.cost_inr} · {a.state}
                     </Label>
+                    <ui.FeedActions>
                     <Section>
                     <Heading>Your next step</Heading>
                     <Label>{a.host_id === user ? "Manage your quest and meet your group." : member === "pending" ? "Your request is waiting for the host. Chat opens once you are accepted." : member === "accepted" ? "You’re in. Plan your route and say hello to your group." : "Join this quest to take part in the group conversation."}</Label>
@@ -1069,6 +1092,7 @@ function Activities({
                       />
                     )}
                     </Section>
+                    </ui.FeedActions>
                     {a.state === "completed" && member === "accepted" && (
                       <Section>
                         <Label>Rate this activity</Label>

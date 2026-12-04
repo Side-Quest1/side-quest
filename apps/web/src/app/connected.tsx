@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentProps, type CSSProperties } 
 import { connect } from "@sidequest/adapters";
 import { LiveActivities } from "@sidequest/application/activities";
 import { Button, Input } from "@sidequest/ui/web";
+import { flushSync } from "react-dom";
 import { PhotoMap } from "./photo-map";
 import { immersive } from "@sidequest/ui";
 import trail from "../../../../packages/ui/assets/trail.jpg";
@@ -97,6 +98,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     </fieldset>
   ),
   PhotoMap,
+  transitionToDetail(navigate) {
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(() => flushSync(navigate));
+    } else navigate();
+  },
+  DetailMap: ({ children }) => <div className="sq-detail-map">{children}</div>,
+  ChatStage: ({ image, children }) => <div className="sq-chat-stage">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className="sq-chat-backdrop" src={image ?? trail.src} alt="" onError={event => {
+      if (!event.currentTarget.src.endsWith(trail.src)) event.currentTarget.src = trail.src;
+    }} />
+    <section className="sq-chat-sheet">{children}</section>
+  </div>,
   DiscoverStage: function DiscoverStage({ map, children, snap, changeSnap }) {
     const start = useRef(0);
     return <div className="sq-discover sq-immersive" data-snap={snap}>

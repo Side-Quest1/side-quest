@@ -95,3 +95,17 @@ html[data-theme="dark"] {
 }
 .sq-feed-actions button { flex:1 0 auto; }
 .sq-feed-actions button:first-child { color:#172b25 !important; background:#c8f169 !important; }
+
+.sq-photo-detail { min-height:clamp(380px,58dvh,620px); }
+.sq-detail-map { height:260px; position:relative; border-radius:16px; overflow:hidden; }
+.sq-detail-map .sq-map-status { bottom:12px; }
+.sq-chat-stage { position:relative; isolation:isolate; overflow:hidden; border-radius:20px; padding-top:clamp(80px,17dvh,144px); }
+.sq-chat-backdrop { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(10px); z-index:-1; background:#172b25; }
+.sq-chat-sheet { display:grid; gap:12px; padding:20px; border-radius:20px 20px 0 0; background:var(--surface); }
+.sq-feed-actions > .sq-activity { width:100%; border:0; padding:8px; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion:no-preference) {
+    .sq-photo-detail .sq-photo-media { animation: sq-photo-depth linear both; animation-timeline:view(); animation-range:exit 0% exit 80%; }
+    @keyframes sq-photo-depth { from { transform:scale(1.03); } to { transform:scale(1.1) translateY(3%); } }
+  }
+}

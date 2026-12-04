@@ -279,6 +279,19 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     });
     return <View {...swipe.panHandlers}>{children}</View>;
   },
+  DetailMap: ({ children }) => <View style={{ height: 250, borderRadius: 16, overflow: "hidden" }}>{children}</View>,
+  ChatStage: function ChatStage({ image, children }) {
+    const { theme } = useTheme();
+    const [error, setError] = useState(false);
+    return <View style={{ overflow: "hidden", borderRadius: 20, paddingTop: 96, backgroundColor: immersive.photoBackground }}>
+      <ExpoImage source={image && !error ? { uri: image } : require("../../packages/ui/assets/trail.jpg")}
+        contentFit="cover" blurRadius={10} onError={() => setError(true)}
+        style={{ position: "absolute", inset: 0 }} />
+      <View style={{ gap: 12, padding: 16, borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: theme.surface }}>
+        {children}
+      </View>
+    </View>;
+  },
   AreaMap: ({ item }) => {
     const lat =
         (Math.max(-85, Math.min(85, Number(item.latitude))) * Math.PI) / 180,

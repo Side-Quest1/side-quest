@@ -678,3 +678,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:29:26 +0530 — Add a swipeable photo feed with join controls
 
 - Added a full-bleed cover with contrast-safe copy, a participant stack derived from capacity and open spots, a one-shot spot update, and swipe plus previous/next controls. Join calls the existing authenticated participation handler.
+
+## 2026-12-04 21:30:05 +0530 — Give quest detail and chat a shared photo context
+
+- Added a reduced-motion-aware web shared-element path, approximate Google Maps preview, participant counts, and a blurred chat sheet on both platforms. The detail read still refreshes through the existing authenticated adapter.
