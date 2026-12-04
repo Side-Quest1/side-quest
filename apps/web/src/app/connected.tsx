@@ -113,6 +113,15 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </section>
     </div>;
   },
+  FeedSummary: ({ spots, groupSize, host }) => <div className="sq-feed-summary">
+    <div className="sq-avatar-stack" aria-label={`${groupSize} participants`}>
+      {Array.from({ length: Math.min(3, Math.max(0, groupSize)) }, (_, index) =>
+        <span key={index} aria-hidden="true">{index === 0 ? host?.slice(0, 1).toUpperCase() || "●" : "●"}</span>)}
+      {groupSize > 3 && <span aria-hidden="true">+{groupSize - 3}</span>}
+    </div>
+    <strong key={spots}>{spots === 0 ? "Full" : `${spots} ${spots === 1 ? "spot" : "spots"} left`}</strong>
+  </div>,
+  FeedActions: ({ children }) => <div className="sq-feed-actions">{children}</div>,
   SwipePane: function SwipePane({ children, previous, next }) {
     const start = useRef({ x: 0, y: 0 });
     return <div className="sq-swipe"

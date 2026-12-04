@@ -674,3 +674,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:28:44 +0530 — Build map-first Discover with a three-position sheet
 
 - Added Google Maps web loading and the approved Expo-compatible native map dependency. Both clients round server-returned quest coordinates again before rendering; rooms without credentials show an approximate-area preview. Added map, nearby, and feed positions and a desktop map pane. Web and mobile typechecks passed.
+
+## 2026-12-04 21:29:26 +0530 — Add a swipeable photo feed with join controls
+
+- Added a full-bleed cover with contrast-safe copy, a participant stack derived from capacity and open spots, a one-shot spot update, and swipe plus previous/next controls. Join calls the existing authenticated participation handler.

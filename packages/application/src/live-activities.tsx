@@ -55,6 +55,8 @@ export type Controls = {
   AreaMap: ComponentType<{ item: LiveActivity }>;
   PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
   DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
+  FeedSummary: ComponentType<{ spots: number; groupSize: number; host?: string }>;
+  FeedActions: ComponentType<{ children: ReactNode }>;
   SwipePane: ComponentType<{ children: ReactNode; previous: () => void; next: () => void }>;
 
   Exposure: ComponentType<{ children: ReactNode; visible: () => void }>;
@@ -649,7 +651,9 @@ function Activities({
   if (onboarding)
     return <Onboarding db={db} user={user} ui={ui} complete={() => setOnboarding(false)} />;
   if(tab==="Discover" && !detail && !creating && !chat && !reportId) return <ui.Screen contentKey={contentKey} virtualized footer={footer}>
-    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={setDetail} run={work=>void act(work)}/>
+    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={setDetail} busy={busy}
+      join={id => void act(async () => { await repo.participate(id, "join"); setDetail(id); })}
+      run={work=>void act(work)}/>
   </ui.Screen>;
   return (
     <ui.Screen contentKey={contentKey} back={back} footer={footer}>

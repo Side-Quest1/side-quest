@@ -170,10 +170,14 @@ export function Discovery({
   ui,
   open,
   run,
+  join,
+  busy,
 }: {
   feed: ReturnType<typeof useDiscovery>;
   ui: Controls;
   open: (id: string) => void;
+  join: (id: string) => void;
+  busy: boolean;
   run: (work: () => Promise<void>) => void;
 }) {
   const { Cover, Heading, Section, Field, Action, Choices, Label } = ui;
@@ -223,9 +227,11 @@ export function Discovery({
             priority
             sharedId={a.id}
             kicker={a.category}
-            subtitle={a.area + " · " + a.available_spots + " spots · " + (a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr)}
+            subtitle={a.area + " · " + (a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr)}
             image={imageForCategory(a.category)}
-          />
+          >
+            <ui.FeedSummary spots={a.available_spots} groupSize={a.capacity - a.available_spots} host={a.activity_host} />
+          </Cover>
           <ui.Location>{a.area}</ui.Location>
           <Label>
             {new Date(a.starts_at).toLocaleString()} ·{" "}
@@ -233,13 +239,15 @@ export function Discovery({
             {a.cost_inr === 0 ? "Free" : "₹" + a.cost_inr} · {a.minimum_age ?? 16}+
           </Label>
           <Label>{a.reason}</Label>
-          <Action
-            label="View activity"
-            press={() => {
+          <ui.FeedActions>
+            <Action label={a.join_mode === "approval" ? "Request to join" : "Join"}
+              disabled={busy || a.available_spots <= 0 || Date.parse(a.starts_at) <= Date.now()}
+              press={() => join(a.id)} />
+            <Action label="View activity" press={() => {
               open(a.id);
               void feed.service.record(a.id, "detail").catch(() => {});
-            }}
-          />
+            }} />
+          </ui.FeedActions>
           <Choices
             label="Discovery actions"
             current=""

@@ -257,6 +257,18 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
       </View>
     </ScrollView>;
   },
+  FeedSummary: ({ spots, groupSize, host }) => <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+    <View accessibilityLabel={`${groupSize} participants`} style={{ flexDirection: "row", paddingLeft: 6 }}>
+      {Array.from({ length: Math.min(3, Math.max(0, groupSize)) }, (_, index) =>
+        <View key={index} importantForAccessibility="no" style={{ width: 32, height: 32, marginLeft: -6, borderRadius: 16, borderWidth: 2,
+          borderColor: immersive.photoBackground, backgroundColor: "#DDE7D4", alignItems: "center", justifyContent: "center" }}>
+          <Text style={{ color: immersive.photoBackground }}>{index === 0 ? host?.slice(0, 1).toUpperCase() || "●" : "●"}</Text>
+        </View>)}
+      {groupSize > 3 && <Text style={{ color: immersive.photoText, marginLeft: 4 }}>+{groupSize - 3}</Text>}
+    </View>
+    <Text style={{ color: "#C8F169", fontWeight: "600" }}>{spots === 0 ? "Full" : `${spots} ${spots === 1 ? "spot" : "spots"} left`}</Text>
+  </View>,
+  FeedActions: ({ children }) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>,
   SwipePane: function SwipePane({ children, previous, next }) {
     const swipe = PanResponder.create({
       onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
