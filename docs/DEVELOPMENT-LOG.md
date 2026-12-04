@@ -710,3 +710,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:35:15 +0530 — Polish photo contrast and primary action hierarchy
 
 - Made expanded feed imagery use the full sheet width, promoted the live Create preview above mobile fields, quieted secondary actions, and strengthened the photo and chat fallbacks.
+
+## 2026-12-04 21:35:58 +0530 — Remove the extra client-load waterfall on Discover
+
+- Made connected routes load their client entry directly with matching server and browser account placeholders. Measured the original immersive build at a 2.888s median under throttling before this optimization.

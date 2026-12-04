@@ -230,7 +230,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         <strong>SideQuest</strong>
         {back && <button className="sq-back" type="button" onClick={back}>← Back</button>}
       </header>
-      <div key={contentKey} className="sq-content motion-enter">{children}</div>
+      <div key={contentKey} className={contentKey === "Discover::::" ? "sq-content" : "sq-content motion-enter"}>{children}</div>
       {footer}
     </div>
   ),
@@ -313,15 +313,10 @@ export default function Connected({
       window.removeEventListener("storage", sync);
     };
   }, []);
-  const [db] = useState(() =>
-    typeof window === "undefined"
-      ? undefined
-      : connect(
-          process.env.NEXT_PUBLIC_SUPABASE_URL,
-          process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-        ),
-  );
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const [db] = useState(() => typeof window === "undefined" ? undefined : connect(url, key));
+  if (!db && url && key) return <main><ui.Label>Loading account…</ui.Label></main>;
   return (
     <main>
       <LiveActivities db={db} ui={ui} activityId={activityId} />
