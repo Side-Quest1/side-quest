@@ -148,6 +148,12 @@ with sync_playwright() as p:
     expect(page.locator("html")).to_have_attribute("data-theme","dark")
     widths("create")
     page.goto(ORIGIN + "/demo",wait_until="domcontentloaded")
+    page.wait_for_function("""() => {
+      const date = document.querySelector(".sq-activity p")?.textContent;
+      return date && !date.startsWith("Tomorrow");
+    }""")
+    page.get_by_role("button", name="Join demo quest", exact=True).click()
+    expect(page.get_by_role("button", name="Leave demo quest", exact=True)).to_be_visible()
     page.context.set_offline(True)
     page.get_by_role("button", name="Lakeside morning walk").click()
     expect(page.get_by_role("status")).to_have_text("The area map is unavailable. Use the directions link below.", timeout=15000)

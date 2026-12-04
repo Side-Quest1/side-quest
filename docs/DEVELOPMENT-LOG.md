@@ -613,3 +613,11 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 20:59:55 +0530 — Release checklist
 
 - Added environment, hosted services, legal and store metadata, and rollback acceptance criteria. The event-date policy migration remains local to release verification.
+
+## 2026-12-04 21:00:17 +0530 — Demo offline test hydration
+
+- Wait for a demo interaction before turning off the browser network so the fallback test exercises the hydrated React component.
+
+## 2026-12-04 21:01:06 +0530 — Clean-clone verification
+
+- Fresh clone at 39702c7 on Node 22.23.5 passed npm ci, native-tree, database, QA, Android export and the production high-threshold audit (all exit 0).
