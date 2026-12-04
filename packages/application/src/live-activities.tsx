@@ -377,6 +377,8 @@ function Activities({
     }[]
   >([]);
   const [group, setGroup] = useState("All");
+  const [profileState, setProfileState] = useState<"loading" | "ready" | "error">("loading");
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const [bio, setBio] = useState(""),
     [avatar, setAvatar] = useState("🌿"),
     [invite, setInvite] = useState("");
@@ -462,28 +464,38 @@ function Activities({
         void db.removeChannel(channel);
       };
     }
-    if (tab === "Profile")
-      void db
+    if (tab === "Profile") {
+      setProfileState("loading");
+      void Promise.resolve(db
         .from("account_profiles")
         .select("*")
         .eq("user_id", user)
-        .maybeSingle()
+        .maybeSingle())
         .then(({ data, error }) => {
           if (!active) return;
-          if (error) setNotice(error.message);
-          else if (data) {
+          if (error || !data) {
+            setNotice(error?.message ?? "Profile unavailable.");
+            setProfileState("error");
+          } else {
             setName(data.display_name);
             setCity(data.city);
             setInterests(data.interests.join(", "));
             setActivityAlerts(data.activity_alerts);
             setBio(data.bio);
             setAvatar(data.avatar);
+            setProfileState("ready");
           }
+        })
+        .catch(error => {
+          if (!active) return;
+          setNotice(message(error));
+          setProfileState("error");
         });
+    }
     return () => {
       active = false;
     };
-  }, [db, user, tab]);
+  }, [db, user, tab, profileAttempt]);
   useEffect(() => {
     let active = true;
     if (!detail && tab !== "My Activities") return;
@@ -615,7 +627,10 @@ function Activities({
           setNotice("");
           setDetail(undefined);
           if (item === "Create") void openForm();
-          else setTab(item);
+          else {
+            if (item === "Profile" && tab !== "Profile") setProfileState("loading");
+            setTab(item);
+          }
         }}
       />
     ) : undefined;
@@ -688,6 +703,15 @@ function Activities({
                 })}
               </Section>
             ))}
+          </Section>
+        ) : !creating && !detail && tab === "Profile" && profileState !== "ready" ? (
+          <Section>
+            <Heading>Profile</Heading>
+            {profileState === "loading" ? <Label>Loading profile…</Label> :
+              <Action label="Retry profile" press={() => {
+                setNotice("");
+                setProfileAttempt(attempt => attempt + 1);
+              }} />}
           </Section>
         ) : !creating && !detail && tab === "Profile" ? (
           <Section>

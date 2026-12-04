@@ -645,3 +645,24 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:09:25 +0530 — Realtime chat readiness
 
 - The alternate browser stack exposed a Live status even when logical replication failed. Chat now shows Live only after Postgres Changes confirms registration, and offers retry when registration reports an error.
+
+## 2026-12-04 21:12:55 +0530 — Profile loading protects edits
+
+- Signed-in browser verification showed that a pending profile read could overwrite edits made immediately on opening Profile. Wait for the saved profile before showing editable fields and provide Retry profile after a load failure.
+
+## 2026-12-04 21:14:26 +0530 — Profile loader typecheck
+
+- Wrapped the PostgREST thenable in a Promise so the profile loader can handle rejected requests with a typed catch.
+
+## 2026-12-04 21:14:47 +0530 — Connected runtime and email recovery
+
+- Supabase CLI isolated stack applied 21 migrations after the local dry-run. Three-session integration and the Chrome signed-in flow, including Realtime chat and seven widths, exited 0. Added a browser assertion for the approval alert.
+- Local Mailpit password recovery, PKCE session, password update and login with the replacement password passed. No hosted email or push was sent.
+
+## 2026-12-04 21:15:08 +0530 — Release verification report
+
+- Documented results by task, evidence, files and release blockers in docs/RELEASE-VERIFICATION.md. Recorded the local pg_cron execution and linked the draft PR and baseline screenshots.
+
+## 2026-12-04 21:15:27 +0530 — Reproducible local recovery test
+
+- Added the local Mailpit browser test with a loopback inbox and recovery URL guard. Added the command to the release verification report.

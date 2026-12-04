@@ -109,6 +109,8 @@ with sync_playwright() as playwright:
     host.goto(ORIGIN + link)
     button(host, "Approve").click()
     expect(button(host, "Approve")).to_have_count(0)
+    button(guest, "Alerts").click()
+    expect(guest.get_by_text("Participation status: accepted", exact=False)).to_be_visible()
     guest.goto(ORIGIN + link)
     button(host, "Open quest chat").click()
     button(guest, "Open quest chat").click()
