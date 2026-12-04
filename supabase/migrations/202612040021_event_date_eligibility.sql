@@ -90,5 +90,25 @@ begin
   where id=q;
 end $$;
 
+-- Keep delivery aligned with the current minimum age policy.
+create or replace function public.claim_push_work() returns table(id bigint,lease uuid,token text,ticket text,activity_id uuid,body text)
+language sql security definer set search_path='' as $$
+  with due as (
+    select d.id from sidequest_private.push_deliveries d join public.activity_alerts a on a.id=d.alert_id
+    join public.activities q on q.id=a.activity_id join public.push_devices dev on dev.token=d.token and dev.owner_id=a.recipient
+    left join public.account_profiles f on f.user_id=a.recipient
+    where d.state='pending' and d.next_attempt<=now() and d.attempts<12 and a.created_at>now()-interval '1 day'
+      and coalesce(f.activity_alerts,true) and sidequest_private.current_age(q.host_id)>=16
+      and sidequest_private.current_age(a.recipient)>=16
+      and exists(select 1 from sidequest_private.age_checks c where c.user_id=a.recipient
+        and sidequest_private.event_age(c.birth_date,q.starts_at)>=q.minimum_age)
+      and not exists(select 1 from public.user_blocks b where (b.blocker=q.host_id and b.blocked=a.recipient) or (b.blocker=a.recipient and b.blocked=q.host_id))
+    order by d.next_attempt,d.id limit 30 for update of d skip locked
+  ), claimed as (
+    update sidequest_private.push_deliveries d set lease=gen_random_uuid(),next_attempt=now()+interval '5 minutes',attempts=attempts+1
+    from due where d.id=due.id returning d.*
+  ) select c.id,c.lease,c.token,c.ticket,a.activity_id,a.body from claimed c join public.activity_alerts a on a.id=c.alert_id
+$$;
+
 notify pgrst,'reload schema';
 commit;

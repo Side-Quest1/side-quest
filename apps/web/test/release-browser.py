@@ -29,10 +29,17 @@ def register(page, name, retry=False):
     page.get_by_label("Email", exact=True).fill(f"qa-{uuid4()}@example.test")
     page.get_by_label("Password", exact=True).fill(f"Local-test-{uuid4()}")
     if retry:
+        profile_pattern = f"{API}/rest/v1/account_profiles?*"
+
         def fail_profile(route):
+            if route.request.method != "GET":
+                route.fallback()
+                return
+            page.unroute(profile_pattern, fail_profile)
             route.fulfill(status=503, json={"message": "Release test profile retry"},
                           headers={"Access-Control-Allow-Origin": ORIGIN})
-        page.route(f"{API}/rest/v1/account_profiles?*", fail_profile, times=1)
+
+        page.route(profile_pattern, fail_profile)
     button(page, "Create account").click()
     if retry:
         expect(button(page, "Retry setup")).to_be_visible()

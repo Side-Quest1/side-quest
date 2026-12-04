@@ -621,3 +621,11 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:01:06 +0530 — Clean-clone verification
 
 - Fresh clone at 39702c7 on Node 22.23.5 passed npm ci, native-tree, database, QA, Android export and the production high-threshold audit (all exit 0).
+
+## 2026-12-04 21:02:55 +0530 — Push eligibility review
+
+- Aligned push job eligibility with the event-date rule. The worker had retained the old teen/adult cohort comparison. Added a claim-level test for an eligible 16-year-old with an adult host and an ineligible under-threshold recipient.
+
+## 2026-12-04 21:03:26 +0530 — Browser retry isolation
+
+- Limit the browser suite’s intentional onboarding failure to the first profile GET, leaving preflight and normal retry traffic available to the local Supabase stack.

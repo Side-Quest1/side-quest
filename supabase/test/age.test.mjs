@@ -49,6 +49,7 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
     await login(ids[3]);
     await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '16 years')::date)");
     assert.equal((await db.query('select public.my_age_status() as age')).rows[0].age, 16);
+    await db.exec("insert into public.push_devices(token) values ('ExpoPushToken[release-test-teen]')");
     const teenQuest = (await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode)
       values('Walk','Local walk','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'approval') returning id`)).rows[0].id;
     await assert.rejects(() => db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode,minimum_age)
