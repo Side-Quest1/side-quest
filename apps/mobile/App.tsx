@@ -553,9 +553,9 @@ function AppContent() {
         </View>
         {activeTab === "activities" ? (
           <Card style={styles.tabIntro}>
-            <Text style={[styles.sectionTitle, themedStyles.sectionTitle]}>My activities</Text>
+            <Text style={[styles.sectionTitle, themedStyles.sectionTitle]}>Quests</Text>
             <Text style={[styles.detailsDescription, themedStyles.detailsDescription]}>Hosting, joined, pending, and past activities in one place.</Text>
-            <Button onPress={() => { setShowMyQuests(true); void loadMyActivities(); }}>Open My Activities</Button>
+            <Button onPress={() => { setShowMyQuests(true); void loadMyActivities(); }}>Open Quests</Button>
           </Card>
         ) : activeTab === "alerts" ? (
           <Card style={styles.tabIntro}>
@@ -862,7 +862,7 @@ function AppContent() {
             <ScrollView contentContainerStyle={styles.modalScrollContent} showsVerticalScrollIndicator={false} style={styles.modalScroll}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={[styles.detailsTitle, themedStyles.detailsTitle]}>My activities</Text>
+                <Text style={[styles.detailsTitle, themedStyles.detailsTitle]}>Quests</Text>
                 <Text style={[styles.detailsMeta, themedStyles.detailsMeta]}>Hosting, joined, pending, and past</Text>
               </View>
               <Pressable onPress={() => setShowMyQuests(false)}>

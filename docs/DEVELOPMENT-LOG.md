@@ -567,3 +567,102 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 - Linked Supabase dry-run exited 0 and listed only the new migration. The linked target is production; no migration has been applied remotely. Deploy this migration before using the new DOB RPCs and minimum-age field against the live backend.
 - Completion follow-up: applied `202612010020_event_minimum_age.sql` to production project `side-quest` (`xxdudusqpdmijskmjwah`) after the user requested completion and push. `supabase db push --linked --yes` exited 0 and confirmed that single migration was applied. This supersedes the pending-deployment note above; end-to-end signed-in behavior remains unverified.
 - Native-tree validation is static, and Android export is a bundle check. No signed-in browser or physical-device interaction was verified in this pass. Calendar usability, profile expansion, photo rendering, and device animation/font behavior still need runtime review.
+
+## 2026-12-04 20:49:24 +0530 — Release verification baseline
+
+- Created release/verification at 3760679 with the existing local Apple Silicon Tailwind manifest and lockfile changes.
+- Node 24.11.1 baseline with the local binding: npm run qa (17 shared tests), test:database (4), test:native-tree (1), all application tests (9), and Expo Android export each exited 0. Android export verifies bundling.
+
+## 2026-12-04 20:50:54 +0530 — Release frontend fixes
+
+- Adopted the branch navigation fix for connected web and native, aligned visible Quests labels, added cover fallbacks, and added demo map loading and unavailable states. Captured baseline Chrome screenshots at 390px with the connected API fixture.
+
+## 2026-12-04 20:52:41 +0530 — PostgreSQL release coverage
+
+- Added a standalone verification runner for isolated PostgreSQL with authenticated host, participant and stranger roles, parallel membership changes, DOB privacy, safety and the expiration function.
+
+## 2026-12-04 20:54:03 +0530 — Event-date eligibility migration
+
+- Added a forward-only migration for event-local minimum age while retaining current-date account admission. Views, participation, DOB edits and rescheduling use the same event date. Added birthday and rescheduling coverage.
+
+## 2026-12-04 20:55:13 +0530 — Browser release regression
+
+- Added a loopback Playwright release flow with two accounts and screenshots at seven widths. Aligned the Quests heading and clarified the event-date minimum age field.
+
+## 2026-12-04 20:57:00 +0530 — Accessibility and responsive verification
+
+- Updated the browser fixture for current Quests/Profile labels and screenshot capture with external resources enabled. Axe WCAG A/AA and keyboard order spot checks at 390px passed on sign-in, discovery and demo with the fixture. Apple Command Line Tools lack simctl and the Android SDK is absent.
+
+## 2026-12-04 20:57:23 +0530 — Release test gates
+
+- Included application tests in root QA. Updated local Supabase integration to save and read DOB as each signed-in test account. Updated setup guidance for self-declared DOB and event-date eligibility.
+
+## 2026-12-04 20:57:59 +0530 — Preview navigation and dependency remediation
+
+- Moved the preview header actions into a bottom bar on narrow screens. Renamed the fixture’s Alerts assertion to the current empty-state action.
+- Upgraded Next.js and eslint-config-next to 16.5.0. Standard audit fix exited 1 due to an Expo peer conflict. Targeted cross-spawn, ws, and terser updates exited 0. The production audit at the high threshold exited 0 with three moderate Expo/minimatch findings.
+
+## 2026-12-04 20:58:17 +0530 — Preview navigation controls
+
+- Styled preview navigation controls without inline sizing so the narrow-screen grid can keep each control within its column.
+
+## 2026-12-04 20:59:22 +0530 — Release screenshots and demo fallback check
+
+- Saved before and after 390px screenshots, asserted the demo map’s offline fallback in Playwright, and retained the Next 16.5 generated AGENTS guidance.
+
+## 2026-12-04 20:59:55 +0530 — Release checklist
+
+- Added environment, hosted services, legal and store metadata, and rollback acceptance criteria. The event-date policy migration remains local to release verification.
+
+## 2026-12-04 21:00:17 +0530 — Demo offline test hydration
+
+- Wait for a demo interaction before turning off the browser network so the fallback test exercises the hydrated React component.
+
+## 2026-12-04 21:01:06 +0530 — Clean-clone verification
+
+- Fresh clone at 39702c7 on Node 22.23.5 passed npm ci, native-tree, database, QA, Android export and the production high-threshold audit (all exit 0).
+
+## 2026-12-04 21:02:55 +0530 — Push eligibility review
+
+- Aligned push job eligibility with the event-date rule. The worker had retained the old teen/adult cohort comparison. Added a claim-level test for an eligible 16-year-old with an adult host and an ineligible under-threshold recipient.
+
+## 2026-12-04 21:03:26 +0530 — Browser retry isolation
+
+- Limit the browser suite’s intentional onboarding failure to the first profile GET, leaving preflight and normal retry traffic available to the local Supabase stack.
+
+## 2026-12-04 21:03:57 +0530 — Push claim assertions
+
+- Asserted both the eligible cross-age and ineligible push claims using a synthetic device token. No external push request is sent by the test.
+
+## 2026-12-04 21:07:29 +0530 — Signed-in retry verification
+
+- Kept the profile failure in effect until the retry control appears so concurrent development-mode profile reads see the same failure. Allowed the alternate isolated loopback gateway on port 55823.
+
+## 2026-12-04 21:08:10 +0530 — Deterministic onboarding retry
+
+- Use a test-only HTTP 400 to exercise the application retry without waiting for the Supabase client’s automatic 503 backoff.
+
+## 2026-12-04 21:09:25 +0530 — Realtime chat readiness
+
+- The alternate browser stack exposed a Live status even when logical replication failed. Chat now shows Live only after Postgres Changes confirms registration, and offers retry when registration reports an error.
+
+## 2026-12-04 21:12:55 +0530 — Profile loading protects edits
+
+- Signed-in browser verification showed that a pending profile read could overwrite edits made immediately on opening Profile. Wait for the saved profile before showing editable fields and provide Retry profile after a load failure.
+
+## 2026-12-04 21:14:26 +0530 — Profile loader typecheck
+
+- Wrapped the PostgREST thenable in a Promise so the profile loader can handle rejected requests with a typed catch.
+
+## 2026-12-04 21:14:47 +0530 — Connected runtime and email recovery
+
+- Supabase CLI isolated stack applied 21 migrations after the local dry-run. Three-session integration and the Chrome signed-in flow, including Realtime chat and seven widths, exited 0. Added a browser assertion for the approval alert.
+- Local Mailpit password recovery, PKCE session, password update and login with the replacement password passed. No hosted email or push was sent.
+
+## 2026-12-04 21:15:08 +0530 — Release verification report
+
+- Documented results by task, evidence, files and release blockers in docs/RELEASE-VERIFICATION.md. Recorded the local pg_cron execution and linked the draft PR and baseline screenshots.
+
+## 2026-12-04 21:15:27 +0530 — Reproducible local recovery test
+
+- Added the local Mailpit browser test with a loopback inbox and recovery URL guard. Added the command to the release verification report.

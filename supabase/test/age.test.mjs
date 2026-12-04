@@ -28,7 +28,7 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
       values('Cricket','Evening game','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'instant',21) returning id`)).rows[0].id;
     await login(ids[1]);
     assert.equal((await db.query('select public.my_birth_date() as dob')).rows[0].dob, null);
-    await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '21 years' + interval '1 day')::date)");
+    await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '21 years' + interval '7 days')::date)");
     assert.equal((await db.query('select id from public.activities where id=$1',[q])).rows.length, 0);
     await assert.rejects(() => db.query("select public.change_participation($1,'join')",[q]), /21|unavailable/i);
     await login(ids[2]);
@@ -36,13 +36,20 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
     await db.query("select public.change_participation($1,'join')",[q]);
     await db.query("insert into public.activity_messages(activity_id,body) values($1,'Ready for the game')",[q]);
     await assert.rejects(() => db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '20 years')::date)"), /active quests/);
+    // Exactly 21 on the event date, while still 20 today.
+    await login(ids[1]);
+    await db.exec("select public.save_birth_date((((now() + interval '1 day') at time zone 'Asia/Kolkata')::date - interval '21 years')::date)");
+    assert.equal((await db.query('select public.my_age_status() as age')).rows[0].age, 20);
+    await db.query("select public.change_participation($1,'join')",[q]);
     await db.exec('reset role');
+    await assert.rejects(() => db.query("update public.activities set starts_at=starts_at-interval '1 day' where id=$1",[q]), /existing participant/);
     await assert.rejects(() => db.query('update public.activities set minimum_age=22 where id=$1',[q]), /existing participant/);
     await assert.rejects(() => db.query('update public.activities set minimum_age=15 where id=$1',[q]), /check constraint/);
     await db.exec("set role authenticated; set time zone 'Etc/GMT+12'");
     await login(ids[3]);
     await db.exec("select public.save_birth_date(((now() at time zone 'Asia/Kolkata')::date - interval '16 years')::date)");
     assert.equal((await db.query('select public.my_age_status() as age')).rows[0].age, 16);
+    await db.exec("insert into public.push_devices(token) values ('ExpoPushToken[release-test-teen]')");
     const teenQuest = (await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode)
       values('Walk','Local walk','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'approval') returning id`)).rows[0].id;
     await assert.rejects(() => db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode,minimum_age)
@@ -52,5 +59,15 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
     await login(ids[3]);
     await db.query("select public.change_participation($1,'approve',$2)",[teenQuest,ids[0]]);
     assert.equal((await db.query("select status from public.participations where activity_id=$1 and user_id=$2",[teenQuest,ids[0]])).rows[0].status, 'accepted');
+    await login(ids[0]);
+    const adultQuest = (await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode)
+      values('Open walk','Local walk','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'instant') returning id`)).rows[0].id;
+    await db.exec('reset role');
+    for (const id of [q, adultQuest]) {
+      await db.query("insert into public.activity_alerts(activity_id,recipient,body) values($1,$2,'Release push check')", [id,ids[3]]);
+    }
+    const claimed = (await db.query("select activity_id from public.claim_push_work()")).rows.map(job => job.activity_id);
+    assert.ok(claimed.includes(adultQuest), 'An eligible teen can receive alerts for an adult-hosted quest');
+    assert.ok(!claimed.includes(q), 'An under-threshold recipient cannot receive quest push work');
   } finally { await db.close(); }
 });

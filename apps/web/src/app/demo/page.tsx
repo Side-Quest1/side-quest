@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 function subscribeToDate(change: () => void) {
@@ -25,6 +25,37 @@ const plans = [
 ];
 type Message = { author: string; body: string };
 
+function DemoMap({ plan }: { plan: (typeof plans)[number] }) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "unavailable">("loading");
+  const { lat, lon, area } = plan;
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lon-.02},${lat-.02},${lon+.02},${lat+.02}&layer=mapnik&marker=${lat},${lon}`;
+
+  useEffect(() => {
+    if (status !== "loading") return;
+    const unavailable = () => setStatus("unavailable");
+    const timer = setTimeout(unavailable, 12_000);
+    window.addEventListener("offline", unavailable);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("offline", unavailable);
+    };
+  }, [status]);
+
+  return (
+    <div>
+      <p role="status">
+        {status === "loading" && "Loading area map…"}
+        {status === "unavailable" && "The area map is unavailable. Use the directions link below."}
+      </p>
+      {status !== "unavailable" && (
+        <iframe className="sq-map" title={`Demo area map: ${area}`} src={src}
+          onLoad={() => setStatus(navigator.onLine ? "loaded" : "unavailable")}
+          onError={() => setStatus("unavailable")} />
+      )}
+    </div>
+  );
+}
+
 export default function Demo() {
   const [selected, setSelected] = useState(plans[0]);
   const date = useSyncExternalStore(subscribeToDate, tomorrowLabel, serverDateLabel);
@@ -42,7 +73,7 @@ export default function Demo() {
         <h2 className="sq-heading">{selected.title}</h2>
         <p>{date || "Tomorrow"} · {selected.area} · {selected.price ? `₹${selected.price}` : "Free"}</p>
         <p>Sample host · Six-person plan · Beginner friendly</p>
-        <iframe key={selected.id} className="sq-map" title={`Demo area map: ${selected.area}`} loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${selected.lon-.02},${selected.lat-.02},${selected.lon+.02},${selected.lat+.02}&layer=mapnik&marker=${selected.lat},${selected.lon}`} />
+        <DemoMap key={selected.id} plan={selected} />
         <a target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lon}`}>Get directions to this sample area ↗</a>
         <button className="sq-back" onClick={() => setJoined(current => member ? current.filter(id => id !== selected.id) : [...current, selected.id])}>{member ? "Leave demo quest" : "Join demo quest"}</button>
       </section>

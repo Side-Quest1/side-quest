@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { RecommendationService, SupabaseQuestRepository } from "@sidequest/adapters";
 
@@ -15,8 +14,14 @@ async function main(){
     if(error)throw error;
     assert.ok(data.session && data.user,"Local Auth must issue a session without external SMTP.");
     assert.match(data.user.id,/^[a-f0-9-]{36}$/);
-    execFileSync("docker",["exec",container!,"psql","-X","-v","ON_ERROR_STOP=1","-U","postgres","-c",
-      "insert into sidequest_private.age_checks(user_id,birth_date) values('"+data.user.id+"',current_date-interval '24 years')"]);
+    const birthDate = new Date();
+    birthDate.setUTCFullYear(birthDate.getUTCFullYear() - 24);
+    const dob = birthDate.toISOString().slice(0, 10);
+    const saved = await db.rpc("save_birth_date", { birth_date: dob });
+    assert.ifError(saved.error);
+    const read = await db.rpc("my_birth_date");
+    assert.ifError(read.error);
+    assert.equal(read.data, dob);
     return {db,id:data.user.id,repo:new SupabaseQuestRepository(db)};
   }
   const host=await account(),guest=await account(),third=await account();

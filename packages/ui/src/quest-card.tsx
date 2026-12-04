@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge, Button, Card } from "./web";
 import type { QuestCardData } from "./quest-card-types";
 
@@ -25,6 +25,7 @@ export function QuestCard({
   imageAlt,
   children,
 }: QuestCardProps) {
+  const [failedImage, setFailedImage] = useState<string>();
   const spots = Math.max(quest.capacity - quest.participantCount, 0);
 
   const cost = quest.estimatedCost
@@ -67,9 +68,10 @@ export function QuestCard({
             background: "var(--surface-secondary)",
           }}
         >
-          <img
+          {failedImage !== imageUrl && <img
             src={imageUrl}
-            alt={imageAlt ?? quest.title}
+            alt={imageAlt ?? ""}
+            onError={() => setFailedImage(imageUrl)}
             loading="lazy"
             style={{
               width: "100%",
@@ -77,7 +79,7 @@ export function QuestCard({
               objectFit: "cover",
               display: "block",
             }}
-          />
+          />}
           <div style={{ position: "absolute", top: 14, left: 14 }}>
             <Badge variant="category">{quest.category}</Badge>
           </div>

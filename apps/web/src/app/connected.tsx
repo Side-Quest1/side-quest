@@ -56,7 +56,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
         backgroundImage:
           "linear-gradient(0deg,rgba(12,29,23,.85),rgba(12,29,23,.08) 95%),url(" +
           JSON.stringify(image ?? trail.src) +
-          ")",
+          "),url(" + JSON.stringify(trail.src) + ")",
       }}
     >
       <span>{kicker}</span>
@@ -197,7 +197,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
             aria-current={tab === current ? "page" : undefined}
             onClick={() => choose(tab)}
           >
-            {tab === "Create" ? "+ Create" : tab === "My Activities" ? "Quests" : tab}
+            {tab === "My Activities" ? "Quests" : tab}
           </button>
         ),
       )}

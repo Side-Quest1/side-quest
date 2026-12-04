@@ -19,7 +19,8 @@
     "lint:web": "npm run lint --workspace=apps/web",
     "build:web": "npm run build --workspace=apps/web",
     "test:shared": "npx --no-install tsx --test packages/shared/test/repository.test.ts",
-    "qa": "npm run test:shared && npm run typecheck:shared && npm run typecheck:ui && npm run typecheck:web && npm run typecheck:mobile && npm run lint:web && npm run build:web"
+    "test:application": "tsx --test packages/application/test/*.test.ts",
+    "qa": "npm run test:shared && npm run test:application && npm run typecheck:shared && npm run typecheck:ui && npm run typecheck:web && npm run typecheck:mobile && npm run lint:web && npm run build:web"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",
