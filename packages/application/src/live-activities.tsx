@@ -547,11 +547,15 @@ function Activities({
         },
         reload,
       )
-      .on("system",{},event=>{if(active && event.extension==="postgres_changes" && event.status==="ok")void reload();})
+      .on("system", {}, event => {
+        if (!active || event.extension !== "postgres_changes") return;
+        setConnection(event.status === "ok" ? "Live" : "Reconnecting");
+        if (event.status === "ok") void reload();
+      })
       .subscribe((status) => {
         if (!active) return;
-        setConnection(status === "SUBSCRIBED" ? "Live" : "Reconnecting");
         if (status === "SUBSCRIBED") void reload();
+        else setConnection("Reconnecting");
       });
     return () => {
       active = false;

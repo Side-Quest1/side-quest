@@ -59,5 +59,15 @@ test('self-declared DOB and event minimum age are enforced without moderator acc
     await login(ids[3]);
     await db.query("select public.change_participation($1,'approve',$2)",[teenQuest,ids[0]]);
     assert.equal((await db.query("select status from public.participations where activity_id=$1 and user_id=$2",[teenQuest,ids[0]])).rows[0].status, 'accepted');
+    await login(ids[0]);
+    const adultQuest = (await db.query(`insert into public.activities(title,description,area,starts_at,ends_at,capacity,join_mode)
+      values('Open walk','Local walk','Hyderabad',now()+interval '1 day',now()+interval '2 days',6,'instant') returning id`)).rows[0].id;
+    await db.exec('reset role');
+    for (const id of [q, adultQuest]) {
+      await db.query("insert into public.activity_alerts(activity_id,recipient,body) values($1,$2,'Release push check')", [id,ids[3]]);
+    }
+    const claimed = (await db.query("select activity_id from public.claim_push_work()")).rows.map(job => job.activity_id);
+    assert.ok(claimed.includes(adultQuest), 'An eligible teen can receive alerts for an adult-hosted quest');
+    assert.ok(!claimed.includes(q), 'An under-threshold recipient cannot receive quest push work');
   } finally { await db.close(); }
 });

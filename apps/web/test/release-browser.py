@@ -7,7 +7,8 @@ from uuid import uuid4
 from playwright.sync_api import expect, sync_playwright
 
 ORIGIN = "http://127.0.0.1:3409"
-API = "http://127.0.0.1:55821"
+API = os.environ.get("SIDEQUEST_BROWSER_API", "http://127.0.0.1:55821")
+assert API in {"http://127.0.0.1:55821", "http://127.0.0.1:55823"}
 ARTIFACTS = Path(os.environ["SIDEQUEST_BROWSER_ARTIFACTS"])
 ARTIFACTS.mkdir(parents=True, exist_ok=True)
 WIDTHS = (320, 375, 390, 430, 768, 1024, 1440)
@@ -28,21 +29,23 @@ def register(page, name, retry=False):
     page.goto(ORIGIN)
     page.get_by_label("Email", exact=True).fill(f"qa-{uuid4()}@example.test")
     page.get_by_label("Password", exact=True).fill(f"Local-test-{uuid4()}")
+    block_profile = retry
     if retry:
         profile_pattern = f"{API}/rest/v1/account_profiles?*"
 
         def fail_profile(route):
-            if route.request.method != "GET":
+            if route.request.method != "GET" or not block_profile:
                 route.fallback()
                 return
-            page.unroute(profile_pattern, fail_profile)
-            route.fulfill(status=503, json={"message": "Release test profile retry"},
+            route.fulfill(status=400, json={"message": "Release test profile retry"},
                           headers={"Access-Control-Allow-Origin": ORIGIN})
 
         page.route(profile_pattern, fail_profile)
     button(page, "Create account").click()
     if retry:
+        expect(page.get_by_text("Release test profile retry", exact=True)).to_be_visible(timeout=15000)
         expect(button(page, "Retry setup")).to_be_visible()
+        block_profile = False
         button(page, "Retry setup").click()
     button(page, "Set up my SideQuest").click()
     page.get_by_label("Display name", exact=True).fill(name)

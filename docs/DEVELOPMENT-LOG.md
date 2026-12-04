@@ -629,3 +629,19 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:03:26 +0530 — Browser retry isolation
 
 - Limit the browser suite’s intentional onboarding failure to the first profile GET, leaving preflight and normal retry traffic available to the local Supabase stack.
+
+## 2026-12-04 21:03:57 +0530 — Push claim assertions
+
+- Asserted both the eligible cross-age and ineligible push claims using a synthetic device token. No external push request is sent by the test.
+
+## 2026-12-04 21:07:29 +0530 — Signed-in retry verification
+
+- Kept the profile failure in effect until the retry control appears so concurrent development-mode profile reads see the same failure. Allowed the alternate isolated loopback gateway on port 55823.
+
+## 2026-12-04 21:08:10 +0530 — Deterministic onboarding retry
+
+- Use a test-only HTTP 400 to exercise the application retry without waiting for the Supabase client’s automatic 503 backoff.
+
+## 2026-12-04 21:09:25 +0530 — Realtime chat readiness
+
+- The alternate browser stack exposed a Live status even when logical replication failed. Chat now shows Live only after Postgres Changes confirms registration, and offers retry when registration reports an error.
