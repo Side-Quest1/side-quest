@@ -108,27 +108,8 @@ html[data-theme="dark"]:has(.sq-shell) {
 .sq-chat-stage { position:relative; isolation:isolate; overflow:hidden; border-radius:20px; padding-top:clamp(80px,17dvh,144px); }
 .sq-chat-backdrop { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(10px); z-index:-1; background:#172b25 center / cover; }
 .sq-chat-sheet { display:grid; gap:12px; padding:20px; border-radius:20px 20px 0 0; background:var(--surface); }
-/* The detail dock shares the bottom edge with navigation on smaller screens. */
-.sq-shell:has(.sq-detail-dock) {
-  --sq-dock-bottom:calc(58px + max(8px, env(safe-area-inset-bottom)));
-  --sq-dock-height:min(40dvh, 320px);
-  padding-bottom:calc(var(--sq-dock-bottom) + var(--sq-dock-height) + 20px);
-}
-.sq-content:has(.sq-detail-dock) { animation:none; }
-.sq-detail-dock {
-  position:fixed; z-index:19; inset-inline:16px; bottom:var(--sq-dock-bottom);
-  max-height:var(--sq-dock-height); overflow:auto; overscroll-behavior:contain;
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:16px 16px 0 0; box-shadow:var(--sq-elevation);
-}
-@media (max-width:640px) {
-  .sq-shell:has(.sq-detail-dock) { --sq-dock-bottom:calc(61px + max(8px, env(safe-area-inset-bottom))); }
-  .sq-detail-dock { inset-inline:0; }
-}
-@media (min-width:1024px) {
-  .sq-shell:has(.sq-detail-dock) { --sq-dock-bottom:0px; }
-  .sq-detail-dock { inset-inline:184px 24px; }
-}
+.sq-activity-actions { min-width:0; border-top:1px solid var(--border); padding-top:16px; }
+.sq-activity-actions > .sq-section { gap:12px; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion:no-preference) {
     .sq-photo-detail .sq-photo-media { animation: sq-photo-depth linear both; animation-timeline:view(); animation-range:exit 0% exit 80%; }

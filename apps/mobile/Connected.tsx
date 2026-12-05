@@ -288,6 +288,7 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     </View>
     <Text style={{ color: "#C8F169", fontWeight: "600" }}>{spots === 0 ? "Full" : `${spots} ${spots === 1 ? "spot" : "spots"} left`}</Text>
   </View>,
+  ActivityActions: ({ children }) => <View>{children}</View>,
   FeedActions: ({ children }) => <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{children}</View>,
   SwipePane: function SwipePane({ children, previous, next }) {
     const swipe = PanResponder.create({

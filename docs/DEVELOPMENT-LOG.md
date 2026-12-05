@@ -734,3 +734,9 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-05 19:55:04 +0530 — Dock quest detail actions on web
 
 - Kept Your next step fixed above the bottom navigation or at the desktop viewport edge. Added a Playwright scroll and overlap regression at 390, 768 and 1280px.
+
+## 2026-12-05 20:20:42 +0530 — Keep next steps with their activity
+
+- Moved Your next step into the activity content flow and replaced the viewport-dock assertion with a scroll-with-activity check at 390, 768 and 1280px.
+
+- The scroll regression uses reduced motion so resizing during a shared-element animation does not interrupt the check.

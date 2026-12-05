@@ -21,7 +21,12 @@ def button(page, name):
 def widths(page, screen):
     for width in WIDTHS:
         page.set_viewport_size({"width": width, "height": 844})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (screen, width)
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+        overflow = page.evaluate("""() => document.documentElement.scrollWidth > innerWidth
+          ? [...document.querySelectorAll("main *")].filter(el => el.getBoundingClientRect().right > innerWidth + 1)
+              .slice(0, 12).map(el => [el.tagName, el.className, Math.round(el.getBoundingClientRect().right)])
+          : null""")
+        assert overflow is None, (screen, width, overflow)
         page.screenshot(path=ARTIFACTS / f"{screen}-{width}.png", animations="disabled")
 
 
@@ -73,7 +78,7 @@ def create(page, title):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel=os.environ.get("SIDEQUEST_BROWSER_CHANNEL", "chrome"), headless=True)
-    contexts = [browser.new_context(timezone_id="Asia/Kolkata", color_scheme="light",
+    contexts = [browser.new_context(timezone_id="Asia/Kolkata", color_scheme="light", reduced_motion="reduce",
                                     viewport={"width": 390, "height": 844}) for _ in range(2)]
     # Reject data-plane calls to any backend other than the disposable stack.
     def guard_api(route):
@@ -103,20 +108,21 @@ with sync_playwright() as playwright:
     expect(guest.get_by_text(title, exact=True)).to_be_visible()
     widths(guest, "discover")
     button(guest, "View activity").click()
-    dock = guest.get_by_role("region", name="Your next step")
-    nav = guest.get_by_role("navigation", name="Main")
+    activity = guest.locator(".sq-section").filter(
+        has=guest.get_by_role("heading", name=title, exact=True)
+    ).filter(has=guest.get_by_role("region", name="Your next step")).last
+    actions = activity.get_by_role("region", name="Your next step")
     for width in (390, 768, 1280):
         guest.set_viewport_size({"width": width, "height": 844})
-        expect(dock).to_be_visible()
+        expect(actions).to_be_visible()
         guest.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
-        before = dock.bounding_box()
-        guest.evaluate("window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})")
-        after = dock.bounding_box()
-        assert guest.evaluate("window.scrollY") > 0
-        assert before and after and abs(before["y"] - after["y"]) < 1, (width, before, after)
-        if width < 1024:
-            nav_box = nav.bounding_box()
-            assert nav_box and after["y"] + after["height"] <= nav_box["y"] + 1, width
+        before = actions.bounding_box()
+        guest.evaluate("window.scrollTo({top: 400, behavior: 'instant'})")
+        after = actions.bounding_box()
+        scroll = guest.evaluate("window.scrollY")
+        assert scroll > 0
+        assert before and after and abs(before["y"] - after["y"] - scroll) < 1, (width, before, after)
+        assert actions.evaluate("element => getComputedStyle(element).position") == "static"
     button(guest, "Request to join").click()
     expect(button(guest, "Cancel request")).to_be_visible()
     widths(guest, "pending")
