@@ -1,4 +1,4 @@
-export function imageForCategory(category: string): string {
+export function imageForCategory(category: string, width = 900): string {
   const images: Record<string, string> = {
     sports: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80",
     food: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=900&q=80",
@@ -13,5 +13,5 @@ export function imageForCategory(category: string): string {
     social: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
   };
 
-  return images[category.toLowerCase()] ?? images.social;
+  return (images[category.toLowerCase()] ?? images.social).replace("w=900", `w=${width}`);
 }

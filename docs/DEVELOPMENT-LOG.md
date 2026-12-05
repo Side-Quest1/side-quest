@@ -666,3 +666,77 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:15:27 +0530 — Reproducible local recovery test
 
 - Added the local Mailpit browser test with a loopback inbox and recovery URL guard. Added the command to the release verification report.
+
+## 2026-12-04 21:25:09 +0530 — Build shared cinematic photo primitives
+
+- Captured the connected baseline at 390, 768 and 1280px. Added shared photo, glass, motion and target-size tokens with responsive web photos and native fallbacks. Visual pass credits unslop by Damir Sokolovsky (CC BY 4.0).
+
+## 2026-12-04 21:28:44 +0530 — Build map-first Discover with a three-position sheet
+
+- Added Google Maps web loading and the approved Expo-compatible native map dependency. Both clients round server-returned quest coordinates again before rendering; rooms without credentials show an approximate-area preview. Added map, nearby, and feed positions and a desktop map pane. Web and mobile typechecks passed.
+
+## 2026-12-04 21:29:26 +0530 — Add a swipeable photo feed with join controls
+
+- Added a full-bleed cover with contrast-safe copy, a participant stack derived from capacity and open spots, a one-shot spot update, and swipe plus previous/next controls. Join calls the existing authenticated participation handler.
+
+## 2026-12-04 21:30:05 +0530 — Give quest detail and chat a shared photo context
+
+- Added a reduced-motion-aware web shared-element path, approximate Google Maps preview, participant counts, and a blurred chat sheet on both platforms. The detail read still refreshes through the existing authenticated adapter.
+
+## 2026-12-04 21:31:00 +0530 — Turn Create into five guided questions
+
+- Kept the five validation groups and draft storage, gave each step one prompt, and added accessible progress and a continuously updated photo preview.
+
+## 2026-12-04 21:31:01 +0530 — Make onboarding photo-led with selectable interests
+
+- Added existing activity photography to each onboarding step and responsive interest tiles with announced selection. The existing checkpoint, DOB and profile submission logic are preserved.
+
+## 2026-12-04 21:31:20 +0530 — Give Alerts a persistent photo header
+
+- Added a compact activity photo above both populated and empty alert states, retaining the date grouping, read state and navigation.
+
+## 2026-12-04 21:31:20 +0530 — Refresh the grouped Profile photo cover
+
+- Gave Profile a shorter photo header with the current city and preserved editable details, saved activities, safety, appearance and account groups.
+
+## 2026-12-04 21:33:19 +0530 — Prioritize photos in the mobile sheet and desktop feed
+
+- Moved expanded-feed photos ahead of search controls, quieted supporting actions and extended the desktop rail to connected destinations. Removed the superseded map control and added sheet and swipe coverage to the browser fixture.
+
+## 2026-12-04 21:34:00 +0530 — Verify approximate map coordinates at the renderer boundary
+
+- Added regression tests for coordinate rounding, missing and invalid values, and resized pin imagery.
+
+## 2026-12-04 21:35:15 +0530 — Polish photo contrast and primary action hierarchy
+
+- Made expanded feed imagery use the full sheet width, promoted the live Create preview above mobile fields, quieted secondary actions, and strengthened the photo and chat fallbacks.
+
+## 2026-12-04 21:35:58 +0530 — Remove the extra client-load waterfall on Discover
+
+- Made connected routes load their client entry directly with matching server and browser account placeholders. Measured the original immersive build at a 2.888s median under throttling before this optimization.
+
+## 2026-12-04 21:37:57 +0530 — Compress the web font and label the participant stack
+
+- Encoded the existing DM Sans font as WOFF2 for web, removed Discover entrance motion, fixed the axe name-without-role finding, and increased the native back target to 44px.
+
+## 2026-12-04 21:39:12 +0530 — Defer sharing code and keep native photo markers fresh
+
+- Deferred QR generation until requested and preconnected to the configured data service after a 2.516s median. Native Google markers retain snapshot tracking until their image displays.
+
+## 2026-12-04 21:41:33 +0530 — Reserve the Discover teaser space during loading
+
+- Kept the masthead height consistent and reserved the active map teaser while recommendations are pending. Also reused a shared spring for native reduced-motion-aware transitions.
+
+## 2026-12-05 19:34:28 +0530 — Record immersive screen comparisons and release evidence
+
+- Saved 45 browser captures and a per-screen report. Final throttled production Chromium measured a 2.280s median LCP and zero observed startup layout shift in three local fallback runs. Recorded Google credentials and signed-device verification as open.
+
+## 2026-12-05 19:55:04 +0530 — Dock quest detail actions on web
+
+- Kept Your next step fixed above the bottom navigation or at the desktop viewport edge. Added a Playwright scroll and overlap regression at 390, 768 and 1280px.
+
+## 2026-12-05 20:20:42 +0530 — Keep next steps with their activity
+
+- Moved Your next step into the activity content flow and replaced the viewport-dock assertion with a scroll-with-activity check at 390, 768 and 1280px.
+
+- The scroll regression uses reduced motion so resizing during a shared-element animation does not interrupt the check.

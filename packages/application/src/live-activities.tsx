@@ -1,3 +1,4 @@
+import { approximatePins, type MapPin } from "./map-pins";
 import {
   useEffect,
   useMemo,
@@ -33,12 +34,15 @@ export type Controls = {
   GroupBody: ComponentType<{ open: boolean; children: ReactNode }>;
   CalendarDays: ComponentType<{ days: (number | null)[]; selected: number; choose: (day: number) => void }>;
   areaLocation:()=>Promise<{latitude:string;longitude:string}>;
-  FeedList: ComponentType<{header:ReactNode;ids:string[];render:(id:string)=>ReactNode;footer:ReactNode}>;
   Cover: ComponentType<{
     title: string;
     kicker: string;
     subtitle: string;
     image?: string;
+    variant?: "feed" | "detail" | "compact";
+    sharedId?: string;
+    priority?: boolean;
+    children?: ReactNode;
   }>;
   Choices: ComponentType<{
     label: string;
@@ -47,7 +51,20 @@ export type Controls = {
     current: string;
     choose: (v: string) => void;
   }>;
-  AreaMap: ComponentType<{ item: LiveActivity }>;
+  transitionToDetail?: (navigate: () => void) => void;
+  DetailMap: ComponentType<{ children: ReactNode }>;
+  ChatStage: ComponentType<{ image?: string; children: ReactNode }>;
+  InterestTiles: ComponentType<{ options: { id: string; label: string; image: string }[]; selected: string[]; toggle: (id: string) => void }>;
+  CreateStage: ComponentType<{ step: number; total: number; preview: ReactNode; children: ReactNode }>;
+
+  PhotoMap: ComponentType<{ pins: MapPin[]; selected?: string; choose: (id: string) => void; title: string }>;
+  DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
+  MapTeaser: ComponentType<{ title?: string; area?: string; open?: () => void; loading: boolean }>;
+  FeedSummary: ComponentType<{ spots: number; groupSize: number; host?: string }>;
+  FeedActions: ComponentType<{ children: ReactNode }>;
+  ActivityActions: ComponentType<{ children: ReactNode }>;
+  SwipePane: ComponentType<{ children: ReactNode; previous: () => void; next: () => void }>;
+
   Exposure: ComponentType<{ children: ReactNode; visible: () => void }>;
   Screen: ComponentType<{
     children: ReactNode;
@@ -74,6 +91,7 @@ export type Controls = {
     press: () => void;
     disabled?: boolean;
     expanded?: boolean;
+    tone?: "quiet";
   }>;
 };
 
@@ -206,7 +224,7 @@ function Onboarding({
   ui: Controls;
   complete: () => void;
 }) {
-  const { Section, Heading, Label, Field, Choices, Action, Cover } = ui;
+  const { Section, Heading, Label, Field, Action, Cover } = ui;
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [city, setCity] = useState("Hyderabad");
@@ -303,15 +321,9 @@ function Onboarding({
             <Heading>Your local starting point</Heading>
             <Field label="Display name" value={name} change={setName} />
             <Field label="City" value={city} change={setCity} />
-            <Choices
-              label="What sounds good lately?"
-              current=""
-              values={QUEST_CATEGORIES.map((category) => category.id)}
-              labels={QUEST_CATEGORIES.map((category) =>
-                (interests.includes(category.id) ? "✓ " : "") + category.label,
-              )}
-              choose={toggle}
-            />
+            <ui.InterestTiles selected={interests} toggle={toggle}
+              options={QUEST_CATEGORIES.map(category => ({ id: category.id, label: category.label,
+                image: imageForCategory(category.id, 300) }))} />
             <Action
               label="Use my approximate area"
               disabled={busy}
@@ -499,7 +511,7 @@ function Activities({
   useEffect(() => {
     let active = true;
     if (!detail && tab !== "My Activities") return;
-    setItems([]);
+    setItems(previous => detail ? previous.filter(item => item.id === detail) : []);
     const query = detail
       ? repo.byId(detail).then((a) => (a ? [a] : []))
       : repo.discover({
@@ -639,8 +651,19 @@ function Activities({
     return <ui.Screen contentKey="onboarding-loading"><Label>{setupError || "Setting up your SideQuest…"}</Label>{!!setupError && <Action label="Retry setup" press={() => setSetupAttempt((value) => value + 1)} />}</ui.Screen>;
   if (onboarding)
     return <Onboarding db={db} user={user} ui={ui} complete={() => setOnboarding(false)} />;
+  function openDiscovered(id: string) {
+    const navigate = () => {
+      const preview = feed.rows.find(row => row.id === id);
+      if (preview) setItems([preview]);
+      setDetail(id);
+    };
+    if (ui.transitionToDetail) ui.transitionToDetail(navigate);
+    else navigate();
+  }
   if(tab==="Discover" && !detail && !creating && !chat && !reportId) return <ui.Screen contentKey={contentKey} virtualized footer={footer}>
-    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={setDetail} run={work=>void act(work)}/>
+    {!!notice && <Label>{notice}</Label>}<Discovery feed={feed} ui={ui} open={openDiscovered} busy={busy}
+      join={id => void act(async () => { await repo.participate(id, "join"); setDetail(id); })}
+      run={work=>void act(work)}/>
   </ui.Screen>;
   return (
     <ui.Screen contentKey={contentKey} back={back} footer={footer}>
@@ -671,10 +694,10 @@ function Activities({
           </Section>
         ) : !creating && !detail && tab === "Alerts" ? (
           <Section>
-            <ui.Heading>Alerts</ui.Heading>
+            <ui.Cover title="Alerts" kicker="Quest updates" variant="compact" priority
+              subtitle="Join requests, group messages, and reminders" image={imageForCategory("social", 768)} />
             {alerts.length === 0 && (
               <Section>
-                <ui.Cover title="Your next plan starts here" kicker="Alerts" subtitle="Find an activity and make room for a new group" image={imageForCategory("social")} />
                 <Label>When someone joins, requests access, or sends a message, it will appear here.</Label>
                 <Action label="Explore activities" press={() => setTab("Discover")} />
               </Section>
@@ -715,7 +738,8 @@ function Activities({
           </Section>
         ) : !creating && !detail && tab === "Profile" ? (
           <Section>
-            <ui.Cover title={name || "Your SideQuest profile"} kicker="Your local life" subtitle="Your details, preferences, and the plans you save" image={imageForCategory("adventure")} />
+            <ui.Cover title={name || "Your SideQuest profile"} kicker="Profile" variant="compact" priority
+              subtitle={city || "Your details, preferences, and plans"} image={imageForCategory("adventure", 768)} />
             <ProfileGroup ui={ui} title="Personal details" summary="Name, avatar, bio, city, and interests" initiallyOpen>
             <Field label="Display name" value={name} change={setName} />
             <ui.Choices
@@ -813,7 +837,7 @@ function Activities({
             </ProfileGroup>
           </Section>
         ) : chat ? (
-          <Section>
+          <ui.ChatStage image={imageForCategory(items.find(item => item.id === chat)?.category ?? "social")}>
             <ui.Heading>Activity chat</ui.Heading>
             <Label>{connection}</Label>
             {connection !== "Live" && (
@@ -836,8 +860,8 @@ function Activities({
               await repo.send(chat, draft);
               setDraft("");
             })}
-            <Action label="Back" press={() => setChat("")} />
-          </Section>
+            <Action label="Back" tone="quiet" press={() => setChat("")} />
+          </ui.ChatStage>
         ) : creating ? (
           <ActivityEditor
             ui={ui}
@@ -939,6 +963,9 @@ function Activities({
                   <Section key={a.id}>
                     <ui.Cover
                       title={a.title}
+                      variant={detail ? "detail" : undefined}
+                      priority={Boolean(detail)}
+                      sharedId={detail ? a.id : undefined}
                       kicker={a.category}
                       subtitle={a.area}
                       image={imageForCategory(a.category)}
@@ -964,8 +991,14 @@ function Activities({
                       <Label>Requirements · {a.requirements}</Label>
                     )}
                     {detail && a.latitude != null && a.longitude != null && (
-                      <ui.AreaMap item={a} />
+                      <ui.DetailMap><ui.PhotoMap title={`Approximate area for ${a.title}`}
+                        pins={approximatePins([a])} selected={a.id} choose={() => {}} /></ui.DetailMap>
                     )}
+                    {detail && <Section>
+                      <Heading>Participants</Heading>
+                      <Label>{Math.max(0, a.capacity - a.available_spots)} of {a.capacity} places filled</Label>
+                      {member === "accepted" && <Label>You’re going</Label>}
+                    </Section>}
                     {a.host_id === user && a.visibility === "invite-only" && (
                       <Section>
                         <Field
@@ -1000,6 +1033,7 @@ function Activities({
                       {new Date(a.starts_at).toLocaleString()} ·{" "}
                       {a.available_spots} spots · ₹{a.cost_inr} · {a.state}
                     </Label>
+                    <ui.ActivityActions>
                     <Section>
                     <Heading>Your next step</Heading>
                     <Label>{a.host_id === user ? "Manage your quest and meet your group." : member === "pending" ? "Your request is waiting for the host. Chat opens once you are accepted." : member === "accepted" ? "You’re in. Plan your route and say hello to your group." : "Join this quest to take part in the group conversation."}</Label>
@@ -1056,6 +1090,7 @@ function Activities({
                       />
                     )}
                     </Section>
+                    </ui.ActivityActions>
                     {a.state === "completed" && member === "accepted" && (
                       <Section>
                         <Label>Rate this activity</Label>

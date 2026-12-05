@@ -1,5 +1,5 @@
 "use client";
-import dynamic from "next/dynamic";
+import Connected from "./connected";
 import { useEffect, useMemo, useState } from "react";
 import {
   imageForCategory,
@@ -38,7 +38,6 @@ import {
 import type { ThemeMode } from "@sidequest/ui";
 import { QuestCard, type QuestCardData } from "@sidequest/ui/quest-card";
 
-const Connected = dynamic(() => import("./connected"), { ssr: false });
 function toCardData(quest: SideQuest): QuestCardData {
   return {
     title: quest.title,

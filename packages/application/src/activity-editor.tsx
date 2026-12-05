@@ -38,11 +38,11 @@ function initial(a?: LiveActivity) {
   };
 }
 const steps = [
-  "Activity type",
-  "Details",
-  "Time and place",
-  "Participants and privacy",
-  "Review",
+  "What kind of quest is it?",
+  "What will you do?",
+  "When and where will you meet?",
+  "Who can join?",
+  "Ready to publish?",
 ];
 export function ActivityEditor({
   ui,
@@ -202,11 +202,12 @@ export function ActivityEditor({
     }
   }
   return (
-    <Section>
-      <Label>
-        {activity ? "Edit activity" : "Create activity"} · {step + 1} of 5
-      </Label>
-      <Heading>{steps[step]}</Heading>
+    <ui.CreateStage step={step + 1} total={steps.length} preview={
+      <ui.Cover variant="compact" title={d.title || "Your quest"} kicker={d.category}
+        subtitle={(d.area || "Meeting area") + " · " + d.capacity + " people · " + (Number(d.cost) ? "₹" + d.cost : "Free")}
+        image={imageForCategory(d.category, 640)} />
+    }>
+      <Heading>{activity && step === 4 ? "Ready to save changes?" : steps[step]}</Heading>
       {step === 0 && (
         <Section>
           <Choices
@@ -278,13 +279,6 @@ export function ActivityEditor({
       )}
       {step === 4 && (
         <Section>
-          <ui.Cover
-            title={d.title || "Your activity"}
-            kicker={d.category}
-            subtitle={(d.area || "Your local area") + " · " + d.capacity + " people · " + (Number(d.cost) ? "₹" + d.cost : "Free")}
-            image={imageForCategory(d.category)}
-          />
-          <Heading>{d.title}</Heading>
           <Label>Your invitation preview</Label>
           <Label>{d.description}</Label>
           <Label>
@@ -308,9 +302,10 @@ export function ActivityEditor({
       />
       <Action
         label={step ? "Previous step" : "Close"}
+        tone="quiet"
         disabled={busy}
         press={() => (step ? setStep(step - 1) : close())}
       />
-    </Section>
+    </ui.CreateStage>
   );
 }
