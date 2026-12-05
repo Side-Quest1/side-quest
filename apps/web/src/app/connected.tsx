@@ -152,7 +152,9 @@ const ui: ComponentProps<typeof LiveActivities>["ui"] = {
     </div>
     <strong key={spots}>{spots === 0 ? "Full" : `${spots} ${spots === 1 ? "spot" : "spots"} left`}</strong>
   </div>,
-  FeedActions: ({ children }) => <div className="sq-feed-actions">{children}</div>,
+  FeedActions: ({ children, docked }) => docked
+    ? <section className="sq-detail-dock" aria-label="Your next step">{children}</section>
+    : <div className="sq-feed-actions">{children}</div>,
   SwipePane: function SwipePane({ children, previous, next }) {
     const start = useRef({ x: 0, y: 0 });
     return <div className="sq-swipe"

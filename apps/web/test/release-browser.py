@@ -103,6 +103,20 @@ with sync_playwright() as playwright:
     expect(guest.get_by_text(title, exact=True)).to_be_visible()
     widths(guest, "discover")
     button(guest, "View activity").click()
+    dock = guest.get_by_role("region", name="Your next step")
+    nav = guest.get_by_role("navigation", name="Main")
+    for width in (390, 768, 1280):
+        guest.set_viewport_size({"width": width, "height": 844})
+        expect(dock).to_be_visible()
+        guest.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        before = dock.bounding_box()
+        guest.evaluate("window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'})")
+        after = dock.bounding_box()
+        assert guest.evaluate("window.scrollY") > 0
+        assert before and after and abs(before["y"] - after["y"]) < 1, (width, before, after)
+        if width < 1024:
+            nav_box = nav.bounding_box()
+            assert nav_box and after["y"] + after["height"] <= nav_box["y"] + 1, width
     button(guest, "Request to join").click()
     expect(button(guest, "Cancel request")).to_be_visible()
     widths(guest, "pending")

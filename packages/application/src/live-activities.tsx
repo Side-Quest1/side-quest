@@ -61,7 +61,7 @@ export type Controls = {
   DiscoverStage: ComponentType<{ map: ReactNode; children: ReactNode; snap: number; changeSnap: (snap: number) => void }>;
   MapTeaser: ComponentType<{ title?: string; area?: string; open?: () => void; loading: boolean }>;
   FeedSummary: ComponentType<{ spots: number; groupSize: number; host?: string }>;
-  FeedActions: ComponentType<{ children: ReactNode }>;
+  FeedActions: ComponentType<{ children: ReactNode; docked?: boolean }>;
   SwipePane: ComponentType<{ children: ReactNode; previous: () => void; next: () => void }>;
 
   Exposure: ComponentType<{ children: ReactNode; visible: () => void }>;
@@ -1032,7 +1032,7 @@ function Activities({
                       {new Date(a.starts_at).toLocaleString()} ·{" "}
                       {a.available_spots} spots · ₹{a.cost_inr} · {a.state}
                     </Label>
-                    <ui.FeedActions>
+                    <ui.FeedActions docked={Boolean(detail)}>
                     <Section>
                     <Heading>Your next step</Heading>
                     <Label>{a.host_id === user ? "Manage your quest and meet your group." : member === "pending" ? "Your request is waiting for the host. Chat opens once you are accepted." : member === "accepted" ? "You’re in. Plan your route and say hello to your group." : "Join this quest to take part in the group conversation."}</Label>

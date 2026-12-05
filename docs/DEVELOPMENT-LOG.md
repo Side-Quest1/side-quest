@@ -730,3 +730,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-05 19:34:28 +0530 — Record immersive screen comparisons and release evidence
 
 - Saved 45 browser captures and a per-screen report. Final throttled production Chromium measured a 2.280s median LCP and zero observed startup layout shift in three local fallback runs. Recorded Google credentials and signed-device verification as open.
+
+## 2026-12-05 19:55:04 +0530 — Dock quest detail actions on web
+
+- Kept Your next step fixed above the bottom navigation or at the desktop viewport edge. Added a Playwright scroll and overlap regression at 390, 768 and 1280px.
