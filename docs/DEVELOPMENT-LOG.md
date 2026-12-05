@@ -726,3 +726,7 @@ Both clients now consume the authenticated recommendation RPC. The connected exp
 ## 2026-12-04 21:41:33 +0530 — Reserve the Discover teaser space during loading
 
 - Kept the masthead height consistent and reserved the active map teaser while recommendations are pending. Also reused a shared spring for native reduced-motion-aware transitions.
+
+## 2026-12-05 19:34:28 +0530 — Record immersive screen comparisons and release evidence
+
+- Saved 45 browser captures and a per-screen report. Final throttled production Chromium measured a 2.280s median LCP and zero observed startup layout shift in three local fallback runs. Recorded Google credentials and signed-device verification as open.
